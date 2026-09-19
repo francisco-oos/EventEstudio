@@ -234,7 +234,7 @@ function freshEventSettings(name,eventType="custom"){
     reception:{title:"Celebración",name:"",time:"",address:"",mapsUrl:"",lat:"",lng:"",notes:""}
   };
   settings.agenda={enabled:true,sameLocation:true,items:[]};
-  settings.media={...(settings.media||{}),heroImage:"",music:"",gallery:[],spotifyUrl:"",spotifyUri:"",spotifyTrackName:"",spotifyArtists:"",spotifyDurationMs:0,spotifyStartSeconds:0,musicSource:"none",musicStartSeconds:0};
+  settings.media={...(settings.media||{}),heroImage:"",footerImage:"",music:"",gallery:[],spotifyUrl:"",spotifyUri:"",spotifyTrackName:"",spotifyArtists:"",spotifyDurationMs:0,spotifyStartSeconds:0,musicSource:"none",musicStartSeconds:0};
   settings.presentation={...(settings.presentation||{}),...presentationDefaults};
   settings.creativeBrief=normalizeCreativeBrief(settings.creativeBrief,{});
   settings.localization={defaultLocale:"es",enabledLocales:["es"],contentTranslations:{}};
@@ -452,6 +452,7 @@ function normalizeMediaUpdate(currentMedia,incomingMedia){
     ...incoming,
     /* Las rutas de archivos sólo pueden cambiar mediante sus endpoints de carga. */
     heroImage:current.heroImage||"",
+    footerImage:current.footerImage||"",
     music:current.music||"",
     gallery:Array.isArray(current.gallery)?current.gallery:[],
     musicSource:source,
@@ -617,6 +618,7 @@ function eventMediaReferenceReport(event){
   const settings=settingsOf(event);
   const entries=[
     {kind:"hero",url:settings.media?.heroImage||""},
+    {kind:"footer",url:settings.media?.footerImage||""},
     {kind:"music",url:settings.media?.music||""},
     ...(settings.media?.gallery||[]).map(url=>({kind:"gallery",url})),
     ...(settings.dressCode?.referenceImages||[]).map(url=>({kind:"dress",url}))
@@ -631,6 +633,7 @@ function eventMediaPaths(event){
   const settings=settingsOf(event);
   const urls=[
     settings.media?.heroImage,
+    settings.media?.footerImage,
     settings.media?.music,
     ...(settings.media?.gallery||[]),
     ...(settings.dressCode?.referenceImages||[])
@@ -4239,6 +4242,7 @@ function publicConfig(event,{preview=false,platformPreview=false,catalogPreview=
   delete settings.creativeBrief;
   if(settings.media){
     settings.media.heroImage=safePublicMediaUrl(settings.media.heroImage,{allowHttps:true});
+    settings.media.footerImage=safePublicMediaUrl(settings.media.footerImage,{allowHttps:true});
     settings.media.music=safePublicMediaUrl(settings.media.music);
     settings.media.gallery=(settings.media.gallery||[])
       .map(item=>safePublicMediaUrl(item,{allowHttps:true}))
@@ -4914,6 +4918,7 @@ app.get("/api/admin/settings",authRequired,eventAllowed,(req,res)=>{
   const descriptor=themeDescriptor(settings);
   const projectedMedia={...(settings.media||{}),
     heroImage:resolvedLocalMediaUrl(settings.media?.heroImage||""),
+    footerImage:resolvedLocalMediaUrl(settings.media?.footerImage||""),
     music:resolvedLocalMediaUrl(settings.media?.music||""),
     gallery:(settings.media?.gallery||[]).map(resolvedLocalMediaUrl)
   };
@@ -5183,6 +5188,7 @@ app.delete("/api/admin/media/missing",authRequired,eventAllowed,(req,res)=>{
   let removed=0;
   settings.media={...(settings.media||{})};
   if(isMissingLocal(settings.media.heroImage)){settings.media.heroImage="";removed++;}
+  if(isMissingLocal(settings.media.footerImage)){settings.media.footerImage="";removed++;}
   if(isMissingLocal(settings.media.music)){
     settings.media.music="";
     if(settings.media.musicSource==="upload")settings.media.musicSource="none";
@@ -5279,13 +5285,12 @@ function synchronizeStationeryFromRecipe(currentStationery,recipe,{resetPreset=f
      partida. Las ediciones manuales posteriores conservan material/liner. */
   const texture=String(recipe?.design?.texture||"none");
   const genericPreset=presetId===String(stationeryCatalog.defaults?.presetId||"wax-envelope");
-  const textureMaterial={none:"smooth-paper",paper:"smooth-paper",linen:"cinematic-linen","soft-grain":"ivory-fiber",wash:"blue-aurora"};
-  const textureLiner={none:"mudejar",paper:"none",linen:"mudejar","soft-grain":"damask",wash:"aurora-wave"};
-  const textureStrength={none:46,paper:55,linen:68,"soft-grain":62,wash:58};
+  const textureDefinition=designEngine.surfaceTextures.find(item=>item.id===texture)||designEngine.surfaceTextures[0]||{};
+  const stationeryTexture=textureDefinition.stationery||{};
   const identity=resetPreset&&genericPreset?{
-    materialId:textureMaterial[texture]||base.materialId,
-    linerId:textureLiner[texture]||base.linerId,
-    textureStrength:textureStrength[texture]??base.textureStrength
+    materialId:stationeryTexture.materialId||base.materialId,
+    linerId:stationeryTexture.linerId||base.linerId,
+    textureStrength:Number.isFinite(Number(stationeryTexture.strength))?Number(stationeryTexture.strength):base.textureStrength
   }:{};
   return normalizeStationery(base,{
     ...base,...identity,enabled:true,customized:true,syncDesignTokens:true,fontMode:"event",
@@ -5314,7 +5319,7 @@ const PRESENTATION_HEADING_FONT_IDS=new Set((designEngine.typographyPresets.head
 const PRESENTATION_BODY_FONT_IDS=new Set((designEngine.typographyPresets.body||[]).map(item=>item.id));
 const PRESENTATION_TYPOGRAPHY_SCALES=new Set(designEngine.typographyPresets.scales||[]);
 const PRESENTATION_NAME_CASES=new Set(designEngine.typographyPresets.nameCases||[]);
-const PRESENTATION_TEXTURES=new Set(["none","paper","linen","soft-grain","wash"]);
+const PRESENTATION_TEXTURES=new Set(designEngine.surfaceTextures.map(item=>item.id));
 function normalizeDesignRecipeIntent(incoming,fallback,presentationOverrides={}){
   const requestedOpening=cleanText(presentationOverrides.openingStyle||incoming?.design?.openingId||"",80);
   const requestedGallery=cleanText(presentationOverrides.galleryStyle||incoming?.design?.galleryStyleId||"",80);
@@ -5365,6 +5370,7 @@ app.get("/api/admin/design/catalog",authRequired,eventAllowed,(req,res)=>{
     assetCategories:assetsPage.categories,
     components:designEngine.componentCatalog.components,
     photoPresentations:designEngine.photoPresentations,
+    surfaceTextures:designEngine.surfaceTextures,
     motionTimelines:designEngine.motionTimelines,
     printLayouts:designEngine.printLayouts,
     qrFrames:designEngine.qrFrames,
@@ -5734,6 +5740,39 @@ app.post("/api/admin/media/hero",authRequired,eventAllowed,featureRequired("invi
   const payload={ok:true,url:settings.media.heroImage};
   rememberAdminMediaUpload(req,event.id,"hero",payload);
   res.json(payload);
+});
+
+app.post("/api/admin/media/footer",authRequired,eventAllowed,featureRequired("invitation"),mediaUpload.single("file"),(req,res)=>{
+  if(!req.file)return res.status(400).json({error:"No se recibió la imagen de pie de página."});
+  try{normalizeUploadedMediaFile(req.file,"image");}catch(error){removeFiles([req.file]);return res.status(400).json({error:error.message,code:"INVALID_IMAGE_CONTENT"});}
+  const event=currentEvent(req);
+  if(replayAdminMediaUpload(req,res,event.id,"footer",req.file))return;
+  const settings=settingsOf(event);
+  const previous=settings.media?.footerImage||"";
+  const capacity=ensureStorageCapacity(event,Number(req.file.size||0),[previous]);
+  if(!capacity.allowed){
+    removeFiles([req.file]);
+    return res.status(413).json({error:"El evento alcanzó su límite de almacenamiento. Mejora el plan o elimina archivos.",code:"STORAGE_LIMIT"});
+  }
+  settings.media={...(settings.media||{}),footerImage:`/uploads/site-media/${req.file.filename}`};
+  saveSettings(event.id,settings);
+  if(previous&&previous!==settings.media.footerImage){
+    const previousPath=mediaPathFromUrl(previous);
+    if(previousPath)removeFiles([previousPath]);
+  }
+  const payload={ok:true,url:settings.media.footerImage};
+  rememberAdminMediaUpload(req,event.id,"footer",payload);
+  res.json(payload);
+});
+
+app.delete("/api/admin/media/footer",authRequired,eventAllowed,featureRequired("invitation"),(req,res)=>{
+  const event=currentEvent(req),settings=settingsOf(event);
+  const previous=settings.media?.footerImage||"";
+  settings.media={...(settings.media||{}),footerImage:""};
+  saveSettings(event.id,settings);
+  const previousPath=mediaPathFromUrl(previous);
+  if(previousPath)removeFiles([previousPath]);
+  res.json({ok:true,media:settings.media});
 });
 
 app.post("/api/admin/media/music",authRequired,eventAllowed,featureRequired("music"),mediaUpload.single("file"),(req,res)=>{

@@ -39,7 +39,7 @@ for(const route of ["/api/admin/commerce/catalog","/api/admin/seating","/api/adm
 
 /* AC2: catálogo completo, cadencias y geometría de aperturas. */
 assert.equal(themes.length,64,"Las 64 plantillas activas deben permanecer disponibles.");
-assert.equal(experiences.openings.filter(item=>item.id!=="none"&&!item.retired).length,14,"Las mecánicas activas y el motor unificado deben permanecer disponibles.");
+assert.ok(experiences.openings.filter(item=>item.id!=="none"&&!item.retired).length>=14,"Las mecánicas activas y el motor unificado deben permanecer disponibles y admitir aperturas nuevas.");
 assert.doesNotMatch(styles,/transition\s*:\s*all\b/i,"Las animaciones públicas no deben usar transition: all; dificulta aislar layout/repaint.");
 assert.match(read("public/stationery-engine.css"),/\.opening-unified-envelope/,"Debe existir la presentación del motor unificado.");
 for(const opening of experiences.openings.filter(item=>item.id!=="none"&&!item.retired&&item.renderer==="css")){

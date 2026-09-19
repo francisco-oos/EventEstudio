@@ -341,3 +341,31 @@ body.theme-recipe [data-es-type="hero"].es-hero-media-split .hero-content .prima
   height:auto;
   min-height:1px;
 }
+
+
+/* RC42 · Carta Marfil Editorial
+   Integración nativa basada en Recipe/Assets/Presentation. No usa datos ni
+   recursos remotos de la plantilla de estudio. */
+body[data-surface-texture="ivory-fiber"]{background-color:var(--bg);background-image:radial-gradient(ellipse at 18% 14%,rgba(255,255,255,.34) 0 1px,transparent 1.5px),radial-gradient(ellipse at 74% 62%,rgba(79,55,38,.035) 0 1px,transparent 1.5px),repeating-linear-gradient(7deg,transparent 0 9px,rgba(94,69,49,.018) 10px 11px);background-size:17px 19px,23px 21px,auto}
+[data-es-photo="ivory-paper-mat"] .public-gallery{gap:clamp(12px,2.6vw,22px)}
+[data-es-photo="ivory-paper-mat"] .gallery-item{aspect-ratio:10/7;border:clamp(7px,1.2vw,11px) solid color-mix(in srgb,var(--paper) 96%,#fff);border-radius:2px!important;background:var(--paper);box-shadow:0 14px 32px color-mix(in srgb,var(--ink) 16%,transparent)!important;overflow:hidden}
+[data-es-photo="ivory-paper-mat"] .gallery-item img{width:100%;height:100%;object-fit:cover;border-radius:0!important}
+body.es-layout-ivory-editorial .es-recipe-flow{width:min(760px,100%);margin-inline:auto;background:var(--bg)}
+body.es-layout-ivory-editorial .es-recipe-flow>.section{width:100%;max-width:none;margin:0;border-radius:0!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--line) 66%,transparent)!important;box-shadow:none!important;background:color-mix(in srgb,var(--paper) 96%,var(--bg))!important}
+body.es-layout-ivory-editorial .es-recipe-flow>.section:nth-child(even){background:color-mix(in srgb,var(--paper) 72%,var(--bg))!important}
+body.es-layout-ivory-editorial .es-recipe-flow>.section:not(.hero):after{content:"";position:absolute;inset:clamp(8px,1.6vw,14px);border:1px solid color-mix(in srgb,var(--line) 58%,transparent);pointer-events:none}
+body.es-layout-ivory-editorial .hero{min-height:100svh;place-items:end center;text-align:center;background-position:center;padding:0 1.5rem clamp(3.5rem,10vh,7rem)!important}
+body.es-layout-ivory-editorial .hero .hero-content{width:min(620px,94%);max-width:none;margin:0 auto;text-shadow:0 2px 18px rgba(0,0,0,.48)}
+body.es-layout-ivory-editorial .hero h1{font-weight:500;line-height:.92;letter-spacing:-.025em}
+body.es-layout-ivory-editorial .eyebrow{letter-spacing:.2em;text-transform:uppercase}
+body.es-layout-ivory-editorial .event-card{border-radius:2px;box-shadow:0 10px 28px color-mix(in srgb,var(--ink) 10%,transparent)}
+#eventStudioFooter.es-footer-has-media{position:relative;isolation:isolate;display:grid;align-content:end;min-height:var(--es-footer-min-height,56svh);padding:clamp(2rem,7vh,5rem) 1.5rem;background-image:linear-gradient(rgba(0,0,0,var(--es-footer-overlay,.18)),rgba(0,0,0,var(--es-footer-overlay,.18))),var(--es-footer-image);background-size:var(--es-footer-size,cover);background-position:var(--es-footer-position,50% 50%);background-repeat:no-repeat;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+#eventStudioFooter.es-footer-has-media[data-footer-content-mode="hidden"]>h2,#eventStudioFooter.es-footer-has-media[data-footer-content-mode="hidden"]>#closingMessage{display:none}
+#eventStudioFooter.es-footer-has-media[data-footer-content-mode="below"]{background:var(--paper);padding-top:calc(var(--es-footer-min-height,56svh) + 2rem);color:var(--ink);text-shadow:none}
+#eventStudioFooter.es-footer-has-media[data-footer-content-mode="below"]:before{content:"";position:absolute;z-index:0;inset:0 0 auto;height:var(--es-footer-min-height,56svh);background-image:linear-gradient(rgba(0,0,0,var(--es-footer-overlay,.18)),rgba(0,0,0,var(--es-footer-overlay,.18))),var(--es-footer-image);background-size:var(--es-footer-size,cover);background-position:var(--es-footer-position,50% 50%);background-repeat:no-repeat}
+
+/* RC42 · Ajuste móvil del layout editorial. La apertura vive en styles.css
+   porque pertenece al controlador estándar, no al motor de Recipes. */
+@media(max-width:650px){body.es-layout-ivory-editorial .es-recipe-flow{width:100%}}
+
+#eventStudioFooter.es-footer-has-media[data-footer-content-mode="below"]>*{position:relative;z-index:1}

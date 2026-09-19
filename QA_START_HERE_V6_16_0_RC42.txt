@@ -1,0 +1,18 @@
+EVENTSTUDIO 6.16.0-rc.42 — QA START HERE
+
+1. Lee docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.42.md.
+2. La base de seguridad/producción sigue siendo RC41 salvo cambios RC42 documentados.
+3. Instala dependencias: npm ci
+4. Ejecuta: npm test
+5. Ejecuta: npm run test:visual
+6. Ejecuta: npm run audit
+7. Prueba manualmente la Recipe "Carta Marfil Editorial":
+   - apertura "Pliegue lateral marfil";
+   - lacre EventStudio existente;
+   - galería "Passe-partout Marfil Editorial";
+   - carga/reemplazo/eliminación del pie de página;
+   - encuadre móvil/escritorio;
+   - cambio desde/hacia otra Recipe sin estilos residuales.
+8. Antes de Railway: snapshot del volumen, una réplica mientras SQLite sea primario y NO ejecutar seed sobre producción.
+
+Nota: el sandbox de integración no pudo completar npm ci por EAI_AGAIN del registro npm. Ver docs/validation/VALIDACION_6.16.0-rc.42.md.

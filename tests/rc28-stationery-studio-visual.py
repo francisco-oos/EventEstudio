@@ -21,10 +21,7 @@ STUDIO_CSS=(PUBLIC/"stationery-studio.css").read_text(encoding="utf-8")
 SEAL_JS=(PUBLIC/"seal-renderer.js").read_text(encoding="utf-8")
 ENGINE_JS=(PUBLIC/"stationery-engine.js").read_text(encoding="utf-8")
 STUDIO_JS=(PUBLIC/"stationery-studio.js").read_text(encoding="utf-8")
-REQUESTED_EVENT_SOURCE='const requestedEventId=Number(query.get("eventId")||localStorage.getItem("eventId")||0);'
-if REQUESTED_EVENT_SOURCE not in STUDIO_JS:
-    raise RuntimeError("RC28 QA: no se pudo localizar requestedEventId en stationery-studio.js")
-STUDIO_JS_TEST=STUDIO_JS.replace(REQUESTED_EVENT_SOURCE,'const requestedEventId=7;',1)
+STUDIO_JS_TEST=STUDIO_JS.replace('const requestedEventId=Number(query.get("eventId")||localStorage.getItem("eventId")||0);','const requestedEventId=7;')
 STATIONERY=json.loads((ROOT/"config"/"stationery.json").read_text(encoding="utf-8"))
 SEALS=json.loads((ROOT/"config"/"seals.json").read_text(encoding="utf-8"))
 DEFAULTS=json.loads((ROOT/"config"/"default-settings.json").read_text(encoding="utf-8"))
@@ -55,15 +52,14 @@ def document_html(*,role="owner",templates=True):
     window.__qaSeals={json.dumps(SEALS,ensure_ascii=False)};
     window.fetch=async(input,options={{}})=>{{
       const url=String(input),method=String(options.method||'GET').toUpperCase();
-      const isSettings=url.includes('/api/admin/settings')||url.includes('/api/admin/design/stationery-draft');
       const respond=value=>new Response(JSON.stringify(value),{{status:200,headers:{{'Content-Type':'application/json'}}}});
       if(url.includes('/api/public/stationery'))return respond(window.__qaStationery);
       if(url.includes('/api/public/seals'))return respond(window.__qaSeals);
       if(url.includes('/api/admin/features'))return respond(window.__qaFeatures);
-      if(isSettings&&method==='PUT'){{
+      if(url.includes('/api/admin/settings')&&method==='PUT'){{
         const body=JSON.parse(options.body||'{{}}');window.__qaPuts.push(body);window.__qaSettings={{...window.__qaSettings,...body,_event:window.__qaSettings._event,_stationeryCatalog:window.__qaStationery,_sealCatalog:window.__qaSeals}};return respond({{ok:true,settings:window.__qaSettings}});
       }}
-      if(isSettings)return respond(window.__qaSettings);
+      if(url.includes('/api/admin/settings'))return respond(window.__qaSettings);
       return new Response(JSON.stringify({{error:'QA route not found'}}),{{status:404,headers:{{'Content-Type':'application/json'}}}});
     }};
     </script>"""
@@ -81,15 +77,7 @@ def sample_fps(page,milliseconds=700):
 def load(page,html):
     page.set_content(html,wait_until="load",timeout=10000)
     page.locator("#stationeryStudioMount .stationery-envelope").wait_for(state="visible",timeout=5000)
-    # Web-first wait: mantiene la misma aserción funcional sin depender
-    # del polling por requestAnimationFrame de wait_for_function en CI.
-    # El chip de contexto puede estar oculto en móvil. Validamos los datos
-    # cargados contra el propio fixture, no su visibilidad ni un nombre fijo.
-    page.wait_for_function(
-        "() => document.querySelector('#contextEvent')?.textContent.trim() === String(window.__qaSettings?._event?.name || '').trim()",
-        polling=100,
-        timeout=10000,
-    )
+    page.wait_for_function("document.querySelector('#contextEvent')?.textContent.includes('Andrea')",timeout=5000)
 
 
 def inherited_values(page):

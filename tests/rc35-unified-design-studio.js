@@ -21,7 +21,7 @@ const recipes=require("../config/design/recipes.json").recipes;
 const {ensureAccessiblePalette,contrastRatio}=require("../src/theme-design");
 const clientWindow={};vm.runInNewContext(colorEngine,{window:clientWindow,Math,String,Number,parseInt,RegExp,Object,Array});
 
-assert.match(packageJson.version,/^6\.(?:15|16)\.0-rc\.(?:35|36|37|38|39|40|41)$/);
+assert.match(packageJson.version,/^6\.(?:15|16)\.0-rc\.(?:35|36|37|38|39|40|41|42)$/);
 assert.ok(recipes.length>=64);
 
 // Un único flujo visual: las entradas de administración navegan al Design Studio

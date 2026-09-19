@@ -11303,40 +11303,498 @@
       "version": 1,
       "status": "published",
       "source": "catalog",
-      "eventTypes": ["wedding", "anniversary", "engagement"],
-      "tags": ["botánica", "elegante", "editorial", "gemini-auditado"],
-      "moods": ["botanical", "romantic", "elegant"],
+      "eventTypes": [
+        "wedding",
+        "anniversary",
+        "engagement"
+      ],
+      "tags": [
+        "botánica",
+        "elegante",
+        "editorial",
+        "gemini-auditado"
+      ],
+      "moods": [
+        "botanical",
+        "romantic",
+        "elegant"
+      ],
       "design": {
         "layoutFamily": "botanical",
         "photoPresentationId": "arch-clean",
         "motionPreset": "subtle",
         "motionTimelineId": "timeline-botanical-breeze",
-        "palette": {"bg":"#f1f3ed","paper":"#fffdf8","ink":"#233026","muted":"#526055","headingColor":"#243f2b","bodyColor":"#46564a","accent":"#4e6b45","accent-dark":"#2e4933","gold":"#8a6b2f","line":"#bdc8b8"},
+        "palette": {
+          "bg": "#f1f3ed",
+          "paper": "#fffdf8",
+          "ink": "#233026",
+          "muted": "#526055",
+          "headingColor": "#243f2b",
+          "bodyColor": "#46564a",
+          "accent": "#4e6b45",
+          "accent-dark": "#2e4933",
+          "gold": "#8a6b2f",
+          "line": "#bdc8b8"
+        },
         "texture": "paper",
         "openingId": "unified-envelope",
-        "colorTheory": {"seed":"#4e6b45","harmony":"analogous","familyId":"botanical-elegant"},
-        "typography": {"heading":"cormorant","body":"lora","scale":"comfortable","nameCase":"title"}
+        "colorTheory": {
+          "seed": "#4e6b45",
+          "harmony": "analogous",
+          "familyId": "botanical-elegant"
+        },
+        "typography": {
+          "heading": "cormorant",
+          "body": "lora",
+          "scale": "comfortable",
+          "nameCase": "title"
+        }
       },
       "sections": [
-        {"uid":"hero-1","type":"hero","styleId":"hero-classic","order":0,"visible":true,"props":{"textAlign":"center","spacing":56,"width":92,"headingSize":1.15,"bodySize":1,"lineHeight":1.55,"letterSpacing":0.01,"headingTone":"heading","bodyTone":"body","headingCase":"inherit","surface":"paper"}},
-        {"uid":"countdown-1","type":"countdown","styleId":"countdown-classic","order":1,"visible":true},
-        {"uid":"story-1","type":"story","styleId":"story-classic-prose","order":2,"visible":true,"props":{"textAlign":"left","spacing":44,"width":82,"headingSize":1,"bodySize":1.05,"lineHeight":1.75,"letterSpacing":0,"headingTone":"heading","bodyTone":"body","headingCase":"inherit","surface":"accent-soft"}},
-        {"uid":"venues-1","type":"venues","styleId":"location-dual-cta","order":3,"visible":true},
-        {"uid":"agenda-1","type":"agenda","styleId":"agenda-vertical-luxury","order":4,"visible":true},
-        {"uid":"gallery-1","type":"gallery","styleId":"gallery-masonry-default","order":5,"visible":true},
-        {"uid":"dress-code-1","type":"dress-code","styleId":"dress-formal-badge","order":6,"visible":true},
-        {"uid":"rsvp-1","type":"rsvp","styleId":"rsvp-elegant-buttons","order":7,"visible":true},
-        {"uid":"gifts-1","type":"gifts","styleId":"gift-envelope-rain","order":8,"visible":true},
-        {"uid":"qr-1","type":"qr","styleId":"qr-card-access","order":9,"visible":true},
-        {"uid":"music-1","type":"music","styleId":"music-note-divider","order":10,"visible":true},
-        {"uid":"footer-1","type":"footer","styleId":"footer-monogram","order":11,"visible":true}
+        {
+          "uid": "hero-1",
+          "type": "hero",
+          "styleId": "hero-classic",
+          "order": 0,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 56,
+            "width": 92,
+            "headingSize": 1.15,
+            "bodySize": 1,
+            "lineHeight": 1.55,
+            "letterSpacing": 0.01,
+            "headingTone": "heading",
+            "bodyTone": "body",
+            "headingCase": "inherit",
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "countdown-1",
+          "type": "countdown",
+          "styleId": "countdown-classic",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "uid": "story-1",
+          "type": "story",
+          "styleId": "story-classic-prose",
+          "order": 2,
+          "visible": true,
+          "props": {
+            "textAlign": "left",
+            "spacing": 44,
+            "width": 82,
+            "headingSize": 1,
+            "bodySize": 1.05,
+            "lineHeight": 1.75,
+            "letterSpacing": 0,
+            "headingTone": "heading",
+            "bodyTone": "body",
+            "headingCase": "inherit",
+            "surface": "accent-soft"
+          }
+        },
+        {
+          "uid": "venues-1",
+          "type": "venues",
+          "styleId": "location-dual-cta",
+          "order": 3,
+          "visible": true
+        },
+        {
+          "uid": "agenda-1",
+          "type": "agenda",
+          "styleId": "agenda-vertical-luxury",
+          "order": 4,
+          "visible": true
+        },
+        {
+          "uid": "gallery-1",
+          "type": "gallery",
+          "styleId": "gallery-masonry-default",
+          "order": 5,
+          "visible": true
+        },
+        {
+          "uid": "dress-code-1",
+          "type": "dress-code",
+          "styleId": "dress-formal-badge",
+          "order": 6,
+          "visible": true
+        },
+        {
+          "uid": "rsvp-1",
+          "type": "rsvp",
+          "styleId": "rsvp-elegant-buttons",
+          "order": 7,
+          "visible": true
+        },
+        {
+          "uid": "gifts-1",
+          "type": "gifts",
+          "styleId": "gift-envelope-rain",
+          "order": 8,
+          "visible": true
+        },
+        {
+          "uid": "qr-1",
+          "type": "qr",
+          "styleId": "qr-card-access",
+          "order": 9,
+          "visible": true
+        },
+        {
+          "uid": "music-1",
+          "type": "music",
+          "styleId": "music-note-divider",
+          "order": 10,
+          "visible": true
+        },
+        {
+          "uid": "footer-1",
+          "type": "footer",
+          "styleId": "footer-monogram",
+          "order": 11,
+          "visible": true
+        }
       ],
       "assets": [
-        {"uid":"gemini-frame-1","assetId":"wedding.botanical-elegant.frame.001","anchor":"hero","x":6,"y":8,"scale":1.25,"rotation":0,"zIndex":2,"opacity":0.72,"tone":"accent","motion":"float-soft"},
-        {"uid":"gemini-divider-1","assetId":"wedding.botanical-elegant.divider.001","anchor":"story","x":50,"y":12,"scale":1.35,"rotation":0,"zIndex":2,"opacity":0.8,"tone":"gold","motion":"soft-rise"}
+        {
+          "uid": "gemini-frame-1",
+          "assetId": "wedding.botanical-elegant.frame.001",
+          "anchor": "hero",
+          "x": 6,
+          "y": 8,
+          "scale": 1.25,
+          "rotation": 0,
+          "zIndex": 2,
+          "opacity": 0.72,
+          "tone": "accent",
+          "motion": "float-soft"
+        },
+        {
+          "uid": "gemini-divider-1",
+          "assetId": "wedding.botanical-elegant.divider.001",
+          "anchor": "story",
+          "x": 50,
+          "y": 12,
+          "scale": 1.35,
+          "rotation": 0,
+          "zIndex": 2,
+          "opacity": 0.8,
+          "tone": "gold",
+          "motion": "soft-rise"
+        }
       ],
-      "compatibility": {"legacyThemeId":"botanical-garden"},
-      "thumbnail": {"motif":"leaf","preview":"🌿"}
+      "compatibility": {
+        "legacyThemeId": "botanical-garden"
+      },
+      "thumbnail": {
+        "motif": "leaf",
+        "preview": "🌿"
+      }
+    },
+    {
+      "schema": "eventstudio.design-recipe.v2",
+      "id": "ivory-editorial-letter",
+      "name": "Carta Marfil Editorial",
+      "description": "Invitación fotográfica de papel marfil, ritmo vertical y pliegue lateral ceremonial. Todos los textos, fotos, ubicaciones, música y servicios provienen del evento.",
+      "version": 1,
+      "status": "published",
+      "source": "catalog",
+      "eventTypes": [
+        "wedding",
+        "anniversary",
+        "engagement"
+      ],
+      "tags": [
+        "marfil",
+        "editorial",
+        "fotográfica",
+        "papel",
+        "pliegue lateral",
+        "elegante"
+      ],
+      "moods": [
+        "romantic",
+        "elegant",
+        "editorial"
+      ],
+      "design": {
+        "layoutFamily": "ivory-editorial",
+        "photoPresentationId": "ivory-paper-mat",
+        "motionPreset": "subtle",
+        "motionTimelineId": "timeline-editorial-stagger",
+        "palette": {
+          "bg": "#eee5d8",
+          "paper": "#fffaf3",
+          "ink": "#21150f",
+          "muted": "#63584f",
+          "headingColor": "#21150f",
+          "bodyColor": "#574c44",
+          "accent": "#7b2331",
+          "accent-dark": "#4f1620",
+          "gold": "#876b43",
+          "line": "#c2b6a7"
+        },
+        "texture": "ivory-fiber",
+        "openingId": "ivory-side-fold",
+        "experienceMode": "classic",
+        "galleryStyleId": "classic",
+        "colorTheory": {
+          "seed": "#7b2331",
+          "harmony": "luxury",
+          "familyId": "ivory-editorial"
+        },
+        "heroMedia": {
+          "enabled": true,
+          "layout": "background",
+          "fit": "cover",
+          "positionX": 50,
+          "positionY": 48,
+          "mobilePositionX": 50,
+          "mobilePositionY": 48,
+          "desktopPositionX": 50,
+          "desktopPositionY": 45,
+          "mobileFit": "cover",
+          "desktopFit": "cover",
+          "overlay": 0.38
+        },
+        "footerMedia": {
+          "enabled": true,
+          "fit": "cover",
+          "positionX": 50,
+          "positionY": 50,
+          "mobilePositionX": 50,
+          "mobilePositionY": 50,
+          "desktopPositionX": 50,
+          "desktopPositionY": 50,
+          "mobileFit": "cover",
+          "desktopFit": "cover",
+          "minHeightVh": 72,
+          "overlay": 0.08,
+          "contentMode": "hidden"
+        },
+        "typography": {
+          "heading": "great-vibes",
+          "body": "lora",
+          "scale": "comfortable",
+          "nameCase": "title"
+        }
+      },
+      "sections": [
+        {
+          "uid": "hero-1",
+          "type": "hero",
+          "styleId": "hero-editorial",
+          "order": 0,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 64,
+            "width": 92,
+            "headingSize": 1.28,
+            "bodySize": 1,
+            "headingWeight": 500,
+            "bodyWeight": 400,
+            "lineHeight": 1.55,
+            "letterSpacing": 0,
+            "headingTone": "paper",
+            "bodyTone": "paper",
+            "headingCase": "inherit",
+            "surface": "transparent"
+          }
+        },
+        {
+          "uid": "countdown-1",
+          "type": "countdown",
+          "styleId": "countdown-minimal",
+          "order": 1,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 42,
+            "width": 86,
+            "headingSize": 1,
+            "bodySize": 1,
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "story-1",
+          "type": "story",
+          "styleId": "story-letter-fold",
+          "order": 2,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 54,
+            "width": 82,
+            "headingSize": 1.15,
+            "bodySize": 1.04,
+            "lineHeight": 1.82,
+            "headingTone": "heading",
+            "bodyTone": "body",
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "venues-1",
+          "type": "venues",
+          "styleId": "location-postcard",
+          "order": 3,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 48,
+            "width": 88,
+            "surface": "accent-soft"
+          }
+        },
+        {
+          "uid": "agenda-1",
+          "type": "agenda",
+          "styleId": "agenda-minimal-stack",
+          "order": 4,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 44,
+            "width": 84,
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "gallery-1",
+          "type": "gallery",
+          "styleId": "gallery-contact-grid",
+          "order": 5,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 48,
+            "width": 92,
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "dress-code-1",
+          "type": "dress-code",
+          "styleId": "dress-editorial-typographic",
+          "order": 6,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 44,
+            "width": 84,
+            "surface": "accent-soft"
+          }
+        },
+        {
+          "uid": "rsvp-1",
+          "type": "rsvp",
+          "styleId": "rsvp-editorial-block",
+          "order": 7,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 48,
+            "width": 84,
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "gifts-1",
+          "type": "gifts",
+          "styleId": "gift-editorial-block",
+          "order": 8,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 48,
+            "width": 84,
+            "surface": "accent-soft"
+          }
+        },
+        {
+          "uid": "qr-1",
+          "type": "qr",
+          "styleId": "qr-editorial-block",
+          "order": 9,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 42,
+            "width": 82,
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "music-1",
+          "type": "music",
+          "styleId": "music-editorial-credits",
+          "order": 10,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 36,
+            "width": 80,
+            "surface": "paper"
+          }
+        },
+        {
+          "uid": "footer-1",
+          "type": "footer",
+          "styleId": "footer-minimal-signoff",
+          "order": 11,
+          "visible": true,
+          "props": {
+            "textAlign": "center",
+            "spacing": 36,
+            "width": 100,
+            "surface": "transparent"
+          }
+        }
+      ],
+      "assets": [
+        {
+          "uid": "ivory-corner-1",
+          "assetId": "wedding.ivory-editorial.corner.001",
+          "anchor": "story",
+          "x": 6,
+          "y": 8,
+          "scale": 0.72,
+          "rotation": 0,
+          "zIndex": 1,
+          "opacity": 0.48,
+          "tone": "gold",
+          "motion": "none"
+        },
+        {
+          "uid": "ivory-divider-1",
+          "assetId": "wedding.ivory-editorial.divider.001",
+          "anchor": "agenda",
+          "x": 50,
+          "y": 10,
+          "scale": 1.15,
+          "rotation": 0,
+          "zIndex": 1,
+          "opacity": 0.64,
+          "tone": "gold",
+          "motion": "soft-rise"
+        }
+      ],
+      "compatibility": {
+        "legacyThemeId": null
+      },
+      "thumbnail": {
+        "motif": "letter",
+        "preview": "✉️"
+      }
     }
   ]
 }

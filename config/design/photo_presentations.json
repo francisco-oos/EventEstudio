@@ -475,5 +475,11 @@
       "travel"
     ],
     "printSupport": true
+  },
+  {
+    "id": "ivory-paper-mat",
+    "label": "Passe-partout Marfil Editorial",
+    "category": "tactile",
+    "status": "approved"
   }
 ]

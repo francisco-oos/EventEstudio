@@ -16,7 +16,7 @@ const {normalizeStationery,designTokens}=require("../src/stationery-config");
 const {coordinationFor,applyOpeningCoordination,stationeryIsAuthoritative}=require("../src/opening-coordination");
 const {loadThemeDesigns,ensureAccessiblePalette,contrastRatio}=require("../src/theme-design");
 
-assert.match(packageJson.version,/^6\.(?:15|16)\.0-rc\.(?:33|34|35|36|37|38|39|39|39|40|41)$/);
+assert.match(packageJson.version,/^6\.(?:15|16)\.0-rc\.(?:33|34|35|36|37|38|39|40|41|42)$/);
 for(const file of ["public/stationery-studio.html","public/stationery-studio.css","public/stationery-studio.js","src/opening-coordination.js"]){
   assert.ok(fs.existsSync(path.join(root,file)),`Falta ${file}.`);
 }

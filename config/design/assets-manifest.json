@@ -1,6 +1,6 @@
 {
   "schema": "eventstudio.asset-manifest.v1",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "pageSize": 24,
   "assets": [
     {
@@ -751,6 +751,66 @@
       "printSupport": true,
       "qrSafe": true,
       "aspectRatio": 1.0
+    },
+    {
+      "id": "wedding.ivory-editorial.divider.001",
+      "name": "Divisor Marfil Editorial",
+      "category": "dividers",
+      "tags": [
+        "wedding.ivory-editorial",
+        "divider",
+        "wedding",
+        "editorial",
+        "ivory"
+      ],
+      "url": "/design-assets/decorations/ivory-editorial-divider.svg",
+      "thumbnailUrl": "/design-assets/decorations/ivory-editorial-divider.svg",
+      "colorizable": true,
+      "status": "approved",
+      "motions": [
+        "none",
+        "soft-rise"
+      ],
+      "source": "eventstudio-original-rc42",
+      "eventTypes": [
+        "wedding",
+        "anniversary",
+        "engagement"
+      ],
+      "visualRole": "divider",
+      "printSupport": true,
+      "qrSafe": true,
+      "aspectRatio": 10
+    },
+    {
+      "id": "wedding.ivory-editorial.corner.001",
+      "name": "Esquina Marfil Editorial",
+      "category": "decorations",
+      "tags": [
+        "wedding.ivory-editorial",
+        "corner",
+        "wedding",
+        "editorial",
+        "ivory"
+      ],
+      "url": "/design-assets/decorations/ivory-editorial-corner.svg",
+      "thumbnailUrl": "/design-assets/decorations/ivory-editorial-corner.svg",
+      "colorizable": true,
+      "status": "approved",
+      "motions": [
+        "none",
+        "float-soft"
+      ],
+      "source": "eventstudio-original-rc42",
+      "eventTypes": [
+        "wedding",
+        "anniversary",
+        "engagement"
+      ],
+      "visualRole": "corner",
+      "printSupport": true,
+      "qrSafe": true,
+      "aspectRatio": 1
     }
   ]
 }

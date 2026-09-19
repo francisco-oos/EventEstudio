@@ -90,8 +90,8 @@ const accepted=[
   "wedding.succulent-geo.heart.001","wedding.floral-geo.divider.001","wedding.romantic-heart.corner.001"
 ];
 const quarantined=["wedding.ethereal-breath.branch.001","social.cosmic-glitter.leaf.001","wedding.ethereal-breath.overlay.001"];
-assert.ok(["1.2.0","1.3.0"].includes(manifest.version));
-assert.equal(manifest.assets.length,31,"RC40 debe exponer 31 assets aprobados.");
+assert.ok(["1.2.0","1.3.0","1.4.0"].includes(manifest.version));
+assert.ok(manifest.assets.length>=31,"RC40 debe conservar al menos los 31 assets aprobados de su baseline.");
 const ids=new Set(manifest.assets.map(a=>a.id));
 for(const id of accepted){
   assert.ok(ids.has(id),`Asset RC40 ausente: ${id}`);
@@ -111,7 +111,7 @@ assert.match(labCss,/\.asset-thumb \.asset-library-mask/);
 // 7) El catálogo y sus contrastes siguen sanos después de ampliar assets.
 const audit=design.validateCatalog();
 assert.equal(audit.pass,true,`Catálogo inválido: ${audit.issues.join("; ")}`);
-assert.equal(audit.counts.recipes,65);
+assert.ok(audit.counts.recipes>=65);
 for(const raw of design.recipeCatalog.recipes){
   const recipe=design.normalizeRecipe(raw,raw);
   assert.equal(design.paletteAudit(recipe.design.palette).pass,true,`${recipe.id}: contraste insuficiente`);

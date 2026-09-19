@@ -2038,3 +2038,25 @@ body.theme-recipe [data-es-type="countdown"] .calendar-link{
   background:color-mix(in srgb,var(--paper) 96%,transparent);
   color:var(--paper-contrast,var(--ink));
 }
+
+/* Pliegue lateral marfil: usa el DOM estándar de aperturas y el renderer de
+   lacre EventStudio; sólo cambia geometría y coreografía CSS. */
+.opening-ivory-side-fold{--opening-flap-duration:1.18s;--opening-card-duration:.2s;--opening-card-delay:0s;--opening-copy-delay:1.9s;--opening-exit-delay:2.35s;--opening-exit-duration:.72s;display:block;padding:0;background:#f1e9dc;color:#21150f;perspective:1800px}
+.opening-ivory-side-fold .opening-copy{display:none}
+.opening-ivory-side-fold .opening-copy .eyebrow,.opening-ivory-side-fold .opening-copy h1,.opening-ivory-side-fold .opening-guest{display:none}
+.opening-ivory-side-fold .opening-envelope-button{position:absolute;inset:0;z-index:5;width:100%;height:100%;display:block;padding:0;overflow:hidden;border-radius:0;color:#21150f}
+.opening-ivory-side-fold .opening-envelope-button>strong{position:absolute;z-index:9;left:50%;bottom:clamp(1.4rem,5vh,3.6rem);transform:translateX(-50%);padding:.62rem 1rem;border:1px solid rgba(64,45,34,.22);background:rgba(255,250,243,.72);backdrop-filter:blur(7px);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.opening-ivory-side-fold .opening-envelope{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;filter:none;border-radius:0;transform:none;transition:transform .86s 1.32s cubic-bezier(.55,.03,.35,1);transform-style:preserve-3d}
+.opening-ivory-side-fold .opening-envelope-back,.opening-ivory-side-fold .opening-envelope-front,.opening-ivory-side-fold .opening-flap{inset:0;border:0;border-radius:0}
+.opening-ivory-side-fold .opening-envelope-back{background-color:#f5eee4;background-image:radial-gradient(circle at 24% 30%,rgba(255,255,255,.55) 0 1px,transparent 1.3px),radial-gradient(circle at 78% 64%,rgba(86,61,44,.035) 0 1px,transparent 1.4px),linear-gradient(170deg,#fffaf3 0%,#eee2d2 100%);background-size:17px 17px,23px 23px,auto}
+.opening-ivory-side-fold .opening-card{display:none}
+.opening-ivory-side-fold .opening-envelope-front{z-index:2;clip-path:polygon(50% 0,100% 0,100% 100%,50% 50%);background:linear-gradient(92deg,rgba(137,112,84,.08),transparent 18%),linear-gradient(268deg,#fffaf4 0%,#efe4d6 72%,#f8f0e5 100%);box-shadow:inset 1px 0 rgba(110,88,65,.13)}
+.opening-ivory-side-fold .opening-envelope-front:after{content:"";position:absolute;inset:0;clip-path:polygon(50% 100%,100% 100%,100% 0,50% 50%);background:linear-gradient(88deg,rgba(107,81,58,.06),transparent 20%);border-left:1px solid rgba(94,72,54,.1)}
+.opening-ivory-side-fold .opening-flap{z-index:4;left:50%;width:50%;clip-path:polygon(100% 0,100% 100%,0 50%);background:linear-gradient(268deg,#fffdf9 0%,#f1e8dc 72%,#fbf5ed 100%);transform-origin:100% 50%;backface-visibility:hidden;transition:transform var(--opening-flap-duration) .18s cubic-bezier(.5,.02,.2,1);box-shadow:-10px 0 28px rgba(88,64,45,.06)}
+.opening-ivory-side-fold .opening-seal{z-index:7;left:50%;top:50%;width:clamp(58px,14vw,78px);height:clamp(58px,14vw,78px)}
+.opening-ivory-side-fold.is-opening .opening-flap{transform:rotateY(172deg)}
+.opening-ivory-side-fold.is-opening .opening-envelope{transform:translateX(-101%)}
+.opening-ivory-side-fold.is-opening .opening-seal{opacity:0;transform:translate(-50%,-50%) scale(.78);transition:opacity .35s ease,transform .35s ease}
+.opening-ivory-side-fold .opening-glow,.opening-ivory-side-fold .particle-opening-canvas{display:none}
+@media(max-width:650px){body.es-layout-ivory-editorial .es-recipe-flow{width:100%}.opening-ivory-side-fold .opening-envelope-front{clip-path:polygon(44% 0,100% 0,100% 100%,44% 50%)}.opening-ivory-side-fold .opening-flap{left:44%;width:56%}}
+@media(prefers-reduced-motion:reduce){body:not(.force-motion-preview) .opening-ivory-side-fold .opening-flap{transition-duration:.18s;transition-delay:0s}body:not(.force-motion-preview) .opening-ivory-side-fold .opening-envelope{transition-duration:.2s;transition-delay:.18s}}

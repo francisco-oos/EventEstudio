@@ -17,7 +17,7 @@ const {normalizeStationery,designTokens}=require("../src/stationery-config");
 const {stationeryIsAuthoritative,applyOpeningCoordination}=require("../src/opening-coordination");
 const {loadThemeDesigns,ensureAccessiblePalette,contrastRatio}=require("../src/theme-design");
 
-assert.match(packageJson.version,/^6\.(?:15|16)\.0-rc\.(?:34|35|36|37|38|39|39|40|41)$/);
+assert.match(packageJson.version,/^6\.(?:15|16)\.0-rc\.(?:34|35|36|37|38|39|40|41|42)$/);
 assert.equal(stationery.formats.length,4);
 assert.equal(stationery.materials.length,15);
 assert.equal(stationery.presets.length,16);

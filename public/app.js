@@ -433,6 +433,7 @@ function setupInvitationOpening(){
   let openingAutoOpenTimer=0;
   const playOpeningMusic=async()=>{try{if(settings.media?.musicSource==='upload')await playUploadedMusic();if(settings.media?.musicSource==='spotify')requestSpotifyPlayback();}catch{}};
   const envelopeTiming={
+    'ivory-side-fold':{replay:3650,normal:3350},
     'unified-envelope':{replay:4600,normal:4300},
     /* Add-on de plantillas: sólo se agregan tiempos de salida. El controlador,
        listeners y flujo de reproducción quedan exactamente en RC21. */

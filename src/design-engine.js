@@ -17,12 +17,14 @@ const printLayouts=readJson("print_layouts.json");
 const qrFrames=readJson("qr_frames.json");
 const paletteFamilies=readJson("palette_families.json");
 const typographyPresets=readJson("typography_presets.json");
+const surfaceTextures=readJson("surface_textures.json");
 
 const assetsById=new Map(assetManifest.assets.map(item=>[item.id,item]));
 const componentsByType=new Map(componentCatalog.components.map(item=>[item.type,item]));
 const recipesById=new Map(recipeCatalog.recipes.map(item=>[item.id,item]));
 const photoIds=new Set(photoPresentations.map(item=>item.id));
 const motionIds=new Set(motionTimelines.map(item=>item.id));
+const surfaceTextureIds=new Set(surfaceTextures.map(item=>item.id));
 const ALLOWED_TONES=new Set(["primary","accent","gold","ink","muted","paper"]);
 const ALLOWED_MOTIONS=new Set(["none","float-soft","sway-soft","soft-rise","rotate-slow"]);
 const SAFE_HEX=/^#[0-9a-f]{6}$/i;
@@ -183,7 +185,7 @@ function normalizeRecipe(input={},fallbackRecipe=null){
         harmony:COLOR_HARMONIES.has(design.colorTheory?.harmony)?design.colorTheory.harmony:(COLOR_HARMONIES.has(fallbackDesign.colorTheory?.harmony)?fallbackDesign.colorTheory.harmony:"complementary"),
         familyId:safeId(design.colorTheory?.familyId||fallbackDesign.colorTheory?.familyId,80)||"custom"
       },
-      texture:["none","paper","linen","soft-grain","wash"].includes(design.texture)?design.texture:(fallbackDesign.texture||"none"),
+      texture:surfaceTextureIds.has(design.texture)?design.texture:(surfaceTextureIds.has(fallbackDesign.texture)?fallbackDesign.texture:(surfaceTextures[0]?.id||"none")),
       openingId:safeId(design.openingId,80)||safeId(fallbackDesign.openingId,80)||"none",
       openingProps:{
         rosePetalColor:SAFE_HEX.test(String(design.openingProps?.rosePetalColor||""))?String(design.openingProps.rosePetalColor).toLowerCase():(SAFE_HEX.test(String(fallbackDesign.openingProps?.rosePetalColor||""))?String(fallbackDesign.openingProps.rosePetalColor).toLowerCase():""),
@@ -214,6 +216,23 @@ function normalizeRecipe(input={},fallbackRecipe=null){
         mobileFit:["cover","contain"].includes(design.heroMedia?.mobileFit)?design.heroMedia.mobileFit:(["cover","contain"].includes(fallbackDesign.heroMedia?.mobileFit)?fallbackDesign.heroMedia.mobileFit:(design.heroMedia?.fit||"cover")),
         desktopFit:["cover","contain"].includes(design.heroMedia?.desktopFit)?design.heroMedia.desktopFit:(["cover","contain"].includes(fallbackDesign.heroMedia?.desktopFit)?fallbackDesign.heroMedia.desktopFit:(design.heroMedia?.fit||"cover")),
         overlay:clamp(design.heroMedia?.overlay,0,.8,clamp(fallbackDesign.heroMedia?.overlay,0,.8,.33))
+      },
+      footerMedia:{
+        // La fotografía del pie pertenece a settings.media.footerImage. La Recipe
+        // sólo define cómo se presenta, igual que heroMedia.
+        enabled:design.footerMedia?.enabled!==undefined?design.footerMedia.enabled===true:(fallbackDesign.footerMedia?.enabled===true),
+        fit:["cover","contain"].includes(design.footerMedia?.fit)?design.footerMedia.fit:(["cover","contain"].includes(fallbackDesign.footerMedia?.fit)?fallbackDesign.footerMedia.fit:"cover"),
+        positionX:clamp(design.footerMedia?.positionX,0,100,clamp(fallbackDesign.footerMedia?.positionX,0,100,50)),
+        positionY:clamp(design.footerMedia?.positionY,0,100,clamp(fallbackDesign.footerMedia?.positionY,0,100,50)),
+        mobilePositionX:clamp(design.footerMedia?.mobilePositionX,0,100,clamp(fallbackDesign.footerMedia?.mobilePositionX,0,100,clamp(design.footerMedia?.positionX,0,100,50))),
+        mobilePositionY:clamp(design.footerMedia?.mobilePositionY,0,100,clamp(fallbackDesign.footerMedia?.mobilePositionY,0,100,clamp(design.footerMedia?.positionY,0,100,50))),
+        desktopPositionX:clamp(design.footerMedia?.desktopPositionX,0,100,clamp(fallbackDesign.footerMedia?.desktopPositionX,0,100,clamp(design.footerMedia?.positionX,0,100,50))),
+        desktopPositionY:clamp(design.footerMedia?.desktopPositionY,0,100,clamp(fallbackDesign.footerMedia?.desktopPositionY,0,100,clamp(design.footerMedia?.positionY,0,100,50))),
+        mobileFit:["cover","contain"].includes(design.footerMedia?.mobileFit)?design.footerMedia.mobileFit:(["cover","contain"].includes(fallbackDesign.footerMedia?.mobileFit)?fallbackDesign.footerMedia.mobileFit:(design.footerMedia?.fit||"cover")),
+        desktopFit:["cover","contain"].includes(design.footerMedia?.desktopFit)?design.footerMedia.desktopFit:(["cover","contain"].includes(fallbackDesign.footerMedia?.desktopFit)?fallbackDesign.footerMedia.desktopFit:(design.footerMedia?.fit||"cover")),
+        minHeightVh:clamp(design.footerMedia?.minHeightVh,24,100,clamp(fallbackDesign.footerMedia?.minHeightVh,24,100,56)),
+        overlay:clamp(design.footerMedia?.overlay,0,.8,clamp(fallbackDesign.footerMedia?.overlay,0,.8,.18)),
+        contentMode:["overlay","below","hidden"].includes(design.footerMedia?.contentMode)?design.footerMedia.contentMode:(["overlay","below","hidden"].includes(fallbackDesign.footerMedia?.contentMode)?fallbackDesign.footerMedia.contentMode:"overlay")
       },
       typography:{
         heading:HEADING_FONT_IDS.has(design.typography?.heading)?design.typography.heading:(HEADING_FONT_IDS.has(fallbackDesign.typography?.heading)?fallbackDesign.typography.heading:"georgia"),
@@ -324,4 +343,4 @@ function validateCatalog(){
   return {pass:issues.length===0,issues,counts:{assets:assetManifest.assets.length,recipes:recipeCatalog.recipes.length,components:componentCatalog.components.length,sectionStyles:styleCount,photoPresentations:photoPresentations.length,motionTimelines:motionTimelines.length,qrFrames:qrFrames.length,printLayouts:Object.keys(printLayouts).length,layoutFamilies:layoutFamilies.length,headingFonts:(typographyPresets.heading||[]).length,bodyFonts:(typographyPresets.body||[]).length}};
 }
 
-module.exports={assetManifest,componentCatalog,recipeCatalog,photoPresentations,motionTimelines,printLayouts,qrFrames,paletteFamilies,typographyPresets,layoutFamilies:[...new Set(recipeCatalog.recipes.map(item=>item.design?.layoutFamily).filter(Boolean))].sort(),colorHarmonies:[...COLOR_HARMONIES],generateHarmoniousPalette,paletteAudit,contrastRatio,scanSafeQrColors,normalizeRecipe,catalogRecipe,legacyRecipeForSettings,resolveEventRecipe,publicRecipe,assetsForRecipe,catalog,assetCatalog,thumbnailSvg,recipeHash,validateCatalog};
+module.exports={assetManifest,componentCatalog,recipeCatalog,photoPresentations,motionTimelines,printLayouts,qrFrames,paletteFamilies,typographyPresets,surfaceTextures,layoutFamilies:[...new Set(recipeCatalog.recipes.map(item=>item.design?.layoutFamily).filter(Boolean))].sort(),colorHarmonies:[...COLOR_HARMONIES],generateHarmoniousPalette,paletteAudit,contrastRatio,scanSafeQrColors,normalizeRecipe,catalogRecipe,legacyRecipeForSettings,resolveEventRecipe,publicRecipe,assetsForRecipe,catalog,assetCatalog,thumbnailSvg,recipeHash,validateCatalog};

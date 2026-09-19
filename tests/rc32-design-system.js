@@ -13,7 +13,7 @@ assert.equal(qa.pass,true,qa.issues.join(" | "));
 assert.ok(qa.counts.recipes>=64);
 assert.equal(qa.counts.components,12);
 assert.equal(qa.counts.sectionStyles,103);
-assert.equal(qa.counts.photoPresentations,34);
+assert.ok(qa.counts.photoPresentations>=34,"Las presentaciones base deben conservarse y el catálogo puede crecer.");
 assert.equal(qa.counts.motionTimelines,16);
 assert.equal(qa.counts.qrFrames,12);
 assert.equal(qa.counts.printLayouts,8);

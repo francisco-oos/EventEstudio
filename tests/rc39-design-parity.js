@@ -24,7 +24,7 @@ const server=read("src/server.js");
 
 const audit=design.validateCatalog();
 assert.equal(audit.pass,true,`Catálogo inválido: ${audit.issues.join("; ")}`);
-assert.equal(audit.counts.recipes,65,"RC39 debe conservar las 65 Recipes.");
+assert.ok(audit.counts.recipes>=65,"RC39 debe conservar como mínimo las 65 Recipes base.");
 for(const raw of design.recipeCatalog.recipes){
   const recipe=design.normalizeRecipe(raw,raw);
   assert.equal(design.paletteAudit(recipe.design.palette).pass,true,`${recipe.id}: paleta no AA`);

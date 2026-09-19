@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.41" rel="stylesheet"/></head><body class="admin-page">
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.42" rel="stylesheet"/></head><body class="admin-page">
 <section class="login-screen" id="loginScreen">
 <div class="login-visual">
 <div class="login-brand-mark">ES</div>
@@ -226,11 +226,11 @@
 <button class="primary-btn wide" id="saveGiftBtn" type="button">Guardar opciones de regalos</button>
 </div></section></div>
 </details>
-<details class="admin-card settings-details settings-collapsible"><summary><div><p class="eyebrow">Multimedia</p><h2>Portada, música y galerías</h2></div><span class="details-action">Configurar</span></summary><div class="settings-details-body"><section class="admin-card" id="multimediaSettingsCard">
+<details class="admin-card settings-details settings-collapsible"><summary><div><p class="eyebrow">Multimedia</p><h2>Portada, pie de página, música y galerías</h2></div><span class="details-action">Configurar</span></summary><div class="settings-details-body"><section class="admin-card" id="multimediaSettingsCard">
 <div class="section-heading">
 <div>
 <p class="eyebrow">Multimedia</p>
-<h2>Portada, música y galerías</h2>
+<h2>Portada, pie de página, música y galerías</h2>
 </div>
 </div>
 <div class="media-health-notice hidden" id="mediaHealthNotice" role="status"><div><strong>Referencias multimedia pendientes de restaurar</strong><p id="mediaHealthText" class="muted"></p></div><button class="secondary-btn" id="cleanMissingMediaBtn" type="button">Quitar referencias no disponibles</button></div>
@@ -238,6 +238,10 @@
 <form id="heroForm">
 <label>Portada<input accept="image/*" id="heroFile" required="" type="file"/></label>
 <button class="secondary-btn">Subir portada</button>
+</form>
+<form id="footerForm">
+<label>Pie de página fotográfico<input accept="image/*" id="footerFile" required="" type="file"/></label>
+<button class="secondary-btn">Subir pie de página</button>
 </form>
 <form id="galleryForm">
 <label>Álbum<input accept="image/*" id="galleryFiles" multiple="" required="" type="file"/></label>
@@ -307,6 +311,7 @@
 <p class="muted" id="musicSelectionStatus"></p>
 </section>
 <div class="media-preview" id="heroPreview"></div>
+<div class="media-preview" id="footerPreview"></div>
 <div id="invitationGalleryManager"><h3>Álbum de la invitación</h3><div class="photo-grid" id="settingsGallery"></div></div>
 <div id="dressGalleryManager"><h3>Referencias de vestimenta</h3><div class="photo-grid" id="dressSettingsGallery"></div></div>
 </section></div></details></section>
@@ -812,7 +817,7 @@
 <label>Precio MXN<input id="commerceProductPrice" min="0" step="1" type="number"/></label>
 <label>Estado comercial<select id="commerceProductState"><option value="available">Disponible</option><option value="experimental">Experimental</option><option value="hidden">Oculto</option><option value="disabled">Deshabilitado</option></select></label>
 <label>Estado técnico<select id="commerceProductReadiness"><option value="draft">Borrador</option><option value="lab">Laboratorio</option><option value="qa">QA</option><option value="approved">Aprobado</option><option value="retired">Retirado</option></select><small>Sólo un producto aprobado puede publicarse.</small></label>
-<label>Versión aprobada<input id="commerceProductRelease" maxlength="80" placeholder="Ej. 6.16.0-rc.41"/></label>
+<label>Versión aprobada<input id="commerceProductRelease" maxlength="80" placeholder="Ej. 6.16.0-rc.42"/></label>
 <label>Ranura de presentación<select id="commerceProductSlot"><option value="feature">Función</option><option value="theme">Tema</option><option value="opening">Apertura</option><option value="gallery">Galería</option><option value="print">Impreso</option><option value="storage">Almacenamiento</option></select></label>
 <label>Estrategia de preview<select id="commerceProductPreviewStrategy"><option value="none">Sin preview</option><option value="theme">Tema</option><option value="experience">Experiencia</option><option value="feature">Función</option></select></label>
 <label>Almacenamiento MB<input id="commerceProductStorage" min="0" step="1" type="number" value="0"/></label>
@@ -892,4 +897,4 @@
 <div class="photo-viewer-caption"><strong id="adminPhotoViewerTitle"></strong><p id="adminPhotoViewerMessage"></p><small id="adminPhotoViewerCounter"></small></div>
 </div>
 </dialog>
-<script src="/admin.js?v=6.16.0-rc.41"></script></body></html>
+<script src="/admin.js?v=6.16.0-rc.42"></script></body></html>

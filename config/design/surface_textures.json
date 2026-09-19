@@ -1,0 +1,62 @@
+[
+  {
+    "id": "none",
+    "label": "Sin textura",
+    "description": "Superficie lisa sin patrón adicional.",
+    "stationery": {
+      "materialId": "smooth-paper",
+      "linerId": "mudejar",
+      "strength": 46
+    }
+  },
+  {
+    "id": "paper",
+    "label": "Papel fino",
+    "description": "Fibra de papel muy sutil y neutra.",
+    "stationery": {
+      "materialId": "smooth-paper",
+      "linerId": "none",
+      "strength": 55
+    }
+  },
+  {
+    "id": "linen",
+    "label": "Lino sutil",
+    "description": "Trama fina inspirada en papelería textil.",
+    "stationery": {
+      "materialId": "cinematic-linen",
+      "linerId": "mudejar",
+      "strength": 68
+    }
+  },
+  {
+    "id": "soft-grain",
+    "label": "Grano suave",
+    "description": "Grano orgánico ligero para superficies cálidas.",
+    "stationery": {
+      "materialId": "ivory-fiber",
+      "linerId": "damask",
+      "strength": 62
+    }
+  },
+  {
+    "id": "wash",
+    "label": "Lavado acuarela",
+    "description": "Manchas suaves de color controladas por la paleta.",
+    "stationery": {
+      "materialId": "blue-aurora",
+      "linerId": "aurora-wave",
+      "strength": 58
+    }
+  },
+  {
+    "id": "ivory-fiber",
+    "label": "Fibra marfil editorial",
+    "description": "Papel marfil con fibras y sombreado muy suave para invitaciones editoriales.",
+    "stationery": {
+      "materialId": "ivory-fiber",
+      "linerId": "none",
+      "strength": 64
+    }
+  }
+]

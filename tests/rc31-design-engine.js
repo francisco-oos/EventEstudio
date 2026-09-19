@@ -14,7 +14,7 @@ assert.equal(qa.pass,true,qa.issues.join(" | "));
 assert.ok(qa.counts.recipes>=64,"Las 64 plantillas legacy deben conservarse aunque el catálogo incorpore diseños nuevos.");
 assert.equal(qa.counts.components,12,"El Design Engine debe incluir música como componente visual sin reemplazar el reproductor productivo.");
 assert.equal(qa.counts.sectionStyles,103,"Los estilos activos deben incluir las 6 variantes visuales de música.");
-assert.equal(qa.counts.photoPresentations,34);
+assert.ok(qa.counts.photoPresentations>=34,"Las presentaciones base deben conservarse y el catálogo puede crecer.");
 assert.equal(qa.counts.motionTimelines,16);
 assert.equal(qa.counts.qrFrames,12);
 assert.equal(qa.counts.printLayouts,8);
@@ -41,7 +41,7 @@ for(const raw of engine.recipeCatalog.recipes){
   uniquePalettes.add(JSON.stringify(raw.design.palette));
   assert.ok(raw.design.colorTheory?.seed,`${raw.id}: falta semilla de teoría del color.`);
   assert.ok(raw.design.colorTheory?.harmony,`${raw.id}: falta armonía de teoría del color.`);
-  assert.ok(["none","paper","linen","soft-grain","wash"].includes(raw.design.texture),`${raw.id}: textura inválida.`);
+  assert.ok(new Set(engine.surfaceTextures.map(item=>item.id)).has(raw.design.texture),`${raw.id}: textura inválida o no registrada en surface_textures.json.`);
 }
 assert.equal(uniquePalettes.size,qa.counts.recipes,"Cada Recipe prehecha debe conservar una paleta propia derivada de teoría del color.");
 for(const harmony of engine.colorHarmonies){

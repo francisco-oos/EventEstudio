@@ -14,7 +14,7 @@ const design=require("../src/design-engine");
 
 const audit=design.validateCatalog();
 assert.equal(audit.pass,true,`Catálogo inválido: ${audit.issues.join("; ")}`);
-assert.equal(audit.counts.recipes,65,"Se esperaban 65 Recipes verificadas.");
+assert.ok(audit.counts.recipes>=65,"Las 65 Recipes verificadas deben conservarse; candidatas posteriores pueden añadir Recipes.");
 assert.ok(audit.counts.headingFonts>=14,"RC38 debe ampliar las familias de títulos/caligrafía.");
 assert.ok(audit.counts.bodyFonts>=9,"RC38 debe ampliar las familias de texto.");
 

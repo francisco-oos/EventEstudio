@@ -217,3 +217,11 @@
 /* RC42: feedback visual mientras se aplica la selección de una plantilla, para
    que un segundo clic mientras carga la primera no parezca "no hacer nada". */
 #recipeGrid.is-loading{opacity:.55;pointer-events:none;filter:grayscale(.3)}
+
+/* RC42 · preview parity for Carta Marfil Editorial. */
+.design-canvas[data-surface-texture="ivory-fiber"]{background-color:var(--bg);background-image:radial-gradient(circle at 18% 14%,color-mix(in srgb,#fff 34%,transparent) 0 1px,transparent 1.4px),radial-gradient(circle at 74% 62%,color-mix(in srgb,var(--ink) 3%,transparent) 0 1px,transparent 1.4px),repeating-linear-gradient(7deg,transparent 0 9px,color-mix(in srgb,var(--ink) 1.5%,transparent) 10px 11px)}
+.design-canvas[data-es-photo="ivory-paper-mat"] .lab-gallery-preview{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.design-canvas[data-es-photo="ivory-paper-mat"] .lab-gallery-preview>*{background:var(--paper);padding:7px;border-radius:2px;box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
+.design-canvas.es-layout-ivory-editorial .canvas-section,.design-canvas[data-layout="ivory-editorial"] .canvas-section{border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important}
+.canvas-section.lab-footer-has-media{color:#fff;text-shadow:0 2px 12px #0008;display:grid;align-content:end;background-repeat:no-repeat}
+.canvas-section.lab-footer-has-media[data-footer-content-mode="hidden"]>h2,.canvas-section.lab-footer-has-media[data-footer-content-mode="hidden"]>p:not(.eyebrow){opacity:.18}

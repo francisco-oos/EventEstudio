@@ -18,6 +18,19 @@
       }
     },
     {
+      "id": "ivory-side-fold",
+      "label": "Pliegue lateral marfil",
+      "renderer": "css",
+      "commercial": false,
+      "coordination": {
+        "mode": "template"
+      },
+      "seal": {
+        "compatible": true,
+        "contentMode": "monogram"
+      }
+    },
+    {
       "id": "wax-envelope",
       "label": "Sobre con sello de cera",
       "renderer": "css",

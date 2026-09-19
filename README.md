@@ -1,10 +1,16 @@
-# EventStudio 6.16.0-rc.41
+# EventStudio 6.16.0-rc.42
 
 ## Auditoría final de preproducción — 7 de septiembre de 2026
 
 Estado: **GO CONDICIONADO**. Node 22, smoke funcional, seguridad, concurrencia, perfiles, migraciones, auditoría estructural y dependencias pasan; `npm audit --omit=dev` reporta cero vulnerabilidades. Antes de Railway deben quedar verdes los jobs de CI y completarse el snapshot del volumen, variables, una sola réplica y smoke con datos reales.
 
 Consulta `docs/audits/AUDITORIA_FINAL_PRODUCCION_2026-09-07.md`, `docs/guides/GUIA_DESPLIEGUE_RAILWAY_CONSERVAR_DATOS_2026-09-07.md` y `docs/checklists/CHECKLIST_GO_LIVE_RAILWAY_2026-09-07.md`.
+
+## RC42 — Carta Marfil Editorial y pie de página fotográfico
+
+RC42 añade la Recipe **Carta Marfil Editorial**, la apertura **Pliegue lateral marfil** reutilizando el lacre nativo de EventStudio, la presentación fotográfica **Passe-partout Marfil Editorial**, Assets SVG propios, texturas declarativas y un nuevo `media.footerImage` administrable sin introducir datos hardcodeados. La configuración `.claude/` no forma parte del entregable.
+
+Documentación vigente: `docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.42.md`. Inicio de QA: `QA_START_HERE_V6_16_0_RC42.txt`.
 
 ## RC41 — Fidelidad de preview, portada recuperable y Apply atómico
 
@@ -16,8 +22,8 @@ Esta candidata separa DRAFT/ACTIVE/CATALOG y convierte Panel, Estudio de diseño
 
 Estado: **candidata QA**. Las suites Node ejecutables pasan; la matriz Playwright, touch real, lector de pantalla, QR impreso y PDF físico permanece `NOT_RUN` y debe completarse antes de cualquier promoción.
 
-Documentación vigente: `docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.41.md`.
-Inicio de QA: `QA_START_HERE_V6_16_0_RC41.txt`.
+Documentación histórica de baseline: `docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.41.md`.
+Inicio de QA de baseline: `QA_START_HERE_V6_16_0_RC41.txt`.
 Puerta automatizada disponible: `npm run test:v5`, `npm run test:security`, `npm run test:rc33:e2e` y auditoría con el perfil del paquete.
 
 ## RC33 — Design Ecosystem
@@ -207,7 +213,7 @@ La línea RC21 conserva pruebas de autenticación, aislamiento, 1,200 usuarios, 
 
 ## Documentación
 
-Índice vigente: [`docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.41.md`](docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.41.md)
+Índice vigente: [`docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.42.md`](docs/indexes/INDEX_DOCUMENTACION_6.16.0-rc.42.md)
 
 Documentos clave:
 

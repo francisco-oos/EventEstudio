@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Estudio de diseño · EventStudio</title>
-<link rel="stylesheet" href="/design-lab.css?v=6.16.0-rc.41">
-<link rel="stylesheet" href="/design-engine.css?v=6.16.0-rc.41">
+<link rel="stylesheet" href="/design-lab.css?v=6.16.0-rc.42">
+<link rel="stylesheet" href="/design-engine.css?v=6.16.0-rc.42">
 </head>
 <body>
 <header class="lab-topbar">
@@ -41,7 +41,7 @@
       <label>Fuente de texto<select id="bodyFontSelect"></select></label>
       <label>Escala tipográfica<select id="typographyScaleSelect"><option value="compact">Compacta</option><option value="comfortable">Cómoda</option><option value="large">Amplia</option></select></label>
       <label>Presentación de nombres<select id="nameCaseSelect"><option value="preserve">Como fue capturado</option><option value="title">Mayúsculas y minúsculas</option><option value="uppercase">Todo en mayúsculas</option><option value="small-caps">Versalitas</option></select></label>
-      <label>Textura<select id="textureSelect"><option value="none">Sin textura</option><option value="paper">Papel fino</option><option value="linen">Lino sutil</option><option value="soft-grain">Grano suave</option><option value="wash">Lavado acuarela</option></select></label>
+      <label>Textura<select id="textureSelect"></select></label>
       <label>Nivel de movimiento<select id="motionPresetSelect"><option value="still">Sin movimiento</option><option value="subtle">Sutil</option><option value="balanced">Equilibrado</option><option value="dynamic">Dinámico</option></select></label>
       <label>Secuencia de movimiento<select id="motionTimelineSelect"></select></label>
       <label>Presentación fotográfica<select id="photoPresentationSelect"></select></label>
@@ -55,6 +55,18 @@
         <label>Posición vertical <input id="heroMediaY" type="range" min="0" max="100" step="1"></label>
         <label>Oscurecimiento <input id="heroMediaOverlay" type="range" min="0" max="0.8" step="0.05"></label>
         <small id="heroMediaDeviceHint">Los ajustes de encuadre se guardan por separado para móvil y escritorio. También puedes arrastrar la fotografía directamente en el lienzo.</small>
+      </fieldset>
+      <fieldset class="media-presentation-fieldset"><legend>Pie de página fotográfico</legend>
+        <label class="checkbox-control"><input id="footerMediaEnabled" type="checkbox"> Usar la foto de pie de página en este diseño</label>
+        <label>Reemplazar imagen (opcional)<input id="footerImageFile" type="file" accept="image/*"></label>
+        <small id="footerImageStatus">La imagen pertenece a los datos del evento; la Recipe conserva sólo el tratamiento.</small>
+        <label>Ajuste<select id="footerMediaFit"><option value="cover">Cubrir</option><option value="contain">Contener completa</option></select></label>
+        <label>Posición horizontal <input id="footerMediaX" type="range" min="0" max="100" step="1"></label>
+        <label>Posición vertical <input id="footerMediaY" type="range" min="0" max="100" step="1"></label>
+        <label>Altura mínima <input id="footerMediaHeight" type="range" min="24" max="100" step="1"></label>
+        <label>Oscurecimiento <input id="footerMediaOverlay" type="range" min="0" max="0.8" step="0.05"></label>
+        <label>Contenido textual<select id="footerContentMode"><option value="overlay">Sobre la foto</option><option value="below">Debajo de la foto</option><option value="hidden">Ocultar cierre (conservar atribución EventStudio)</option></select></label>
+        <small id="footerMediaDeviceHint">El encuadre se guarda por separado para móvil y escritorio.</small>
       </fieldset>
     </section>
     <section data-pane="colors" hidden>
@@ -117,6 +129,6 @@
   <div class="embedded-workspace-bar"><div><strong>Previsualización del borrador</strong><small>Esta vista no modifica el sitio activo.</small></div><button id="closePreviewBtn" type="button">Volver al Estudio de diseño</button></div>
   <iframe id="previewFrame" title="Previsualización interna del borrador" loading="eager"></iframe>
 </section>
-<script src="/design-color-engine.js?v=6.16.0-rc.41"></script><script src="/design-lab.js?v=6.16.0-rc.41"></script>
+<script src="/design-color-engine.js?v=6.16.0-rc.42"></script><script src="/design-lab.js?v=6.16.0-rc.42"></script>
 </body>
 </html>

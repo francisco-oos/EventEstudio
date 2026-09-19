@@ -14,7 +14,7 @@ const {normalizeStationery,designTokens}=require("../src/stationery-config");
 const {coordinationFor,stationeryIsAuthoritative,applyOpeningCoordination}=require("../src/opening-coordination");
 const {loadThemeDesigns,ensureAccessiblePalette,contrastRatio}=require("../src/theme-design");
 
-assert.match(pkg.version,/^6\.(?:15|16)\.0-rc\.(?:34|35|36|37|38|39|40|41)$/);
+assert.match(pkg.version,/^6\.(?:15|16)\.0-rc\.(?:34|35|36|37|38|39|40|41|42)$/);
 assert.equal(stationeryCatalog.openingId,"unified-envelope");
 
 const custom=normalizeStationery({}, {

@@ -8,7 +8,9 @@ const read=file=>fs.readFileSync(path.join(root,file),"utf8");
 const server=read("src/server.js"),admin=read("public/admin.js"),lab=read("public/design-lab.js"),labHtml=read("public/design-lab.html"),labCss=read("public/design-lab.css"),stationery=read("public/stationery-studio.js"),publicEngine=read("public/design-engine.js"),publicCss=read("public/design-engine.css"),nodeEngine=read("src/design-engine.js");
 const design=require("../src/design-engine"),manifest=require("../config/design/assets-manifest.json");
 
-assert.equal(require("../package.json").version,"6.16.0-rc.41");
+const currentVersion=require("../package.json").version;
+const currentRc=Number((currentVersion.match(/-rc\.(\d+)$/)||[])[1]);
+assert.ok(currentRc>=41,"Los contratos RC41 deben preservarse en RC41 y candidatas posteriores.");
 
 // 1) Abrir el constructor desde Plantillas parte del ACTIVE; Editar una Recipe preparada conserva DRAFT.
 assert.match(admin,/panel=recipes&baseline=active/);
@@ -31,8 +33,8 @@ assert.match(publicEngine,/media\.mobilePositionX/);
 assert.match(publicEngine,/media\.desktopPositionX/);
 
 // 3) Assets deben tener caja física en público y conservar relación de aspecto real.
-assert.equal(manifest.version,"1.3.0");
-assert.equal(manifest.assets.length,31);
+assert.ok(["1.3.0","1.4.0"].includes(manifest.version));
+assert.ok(manifest.assets.length>=31);
 for(const asset of manifest.assets){assert.ok(Number(asset.aspectRatio)>0,`${asset.id}: aspectRatio inválido`);}
 assert.match(nodeEngine,/aspectRatio/);
 assert.match(publicEngine,/--es-asset-ratio/);
@@ -49,7 +51,9 @@ assert.match(lab,/preview\(\{history=true\}.*flushStationeryWorkspace/);
 assert.match(lab,/previewOpening\(\).*flushStationeryWorkspace/);
 
 // 5) Las Recipes con sobre comparten geometría pero derivan color + material/liner/textura de la Recipe.
-assert.match(server,/textureMaterial=\{none:"smooth-paper",paper:"smooth-paper",linen:"cinematic-linen","soft-grain":"ivory-fiber",wash:"blue-aurora"\}/);
+assert.match(server,/const textureDefinition=designEngine\.surfaceTextures\.find/);
+assert.match(server,/const stationeryTexture=textureDefinition\.stationery\|\|\{\}/);
+assert.match(server,/materialId:stationeryTexture\.materialId/);
 assert.match(server,/outerColor:blendDesignHex\(p\.bg\|\|p\.paper,p\.accent,\.18\)/);
 assert.match(server,/innerColor:blendDesignHex\(p\.paper\|\|p\.bg,p\.accent,\.27\)/);
 assert.match(server,/resetPreset&&genericPreset/);
@@ -72,7 +76,7 @@ assert.match(admin,/frame\.src='about:blank';const previewSrc=replayablePreviewU
 // 8) Catálogo completo y colorimetría siguen válidos.
 const audit=design.validateCatalog();
 assert.equal(audit.pass,true,`Catálogo inválido: ${audit.issues.join("; ")}`);
-assert.equal(audit.counts.recipes,65);
+assert.ok(audit.counts.recipes>=65);
 for(const raw of design.recipeCatalog.recipes){const recipe=design.normalizeRecipe(raw,raw);assert.equal(design.paletteAudit(recipe.design.palette).pass,true,`${recipe.id}: contraste insuficiente`);}
 
 console.log(`✓ RC41 static: ${audit.counts.recipes} Recipes, ${manifest.assets.length} assets, portada heredada/drag/device, Stationery flush, previews y autosave idempotente verificados.`);
