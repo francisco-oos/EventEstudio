@@ -16,3 +16,7 @@ RC42 es una extensión aditiva de RC41. La documentación RC41 continúa vigente
 - `docs/validation/VALIDACION_6.16.0-rc.41.md`
 - `docs/checklists/QA_FISICO_FINAL_6.16.0-rc.41.md`
 - `docs/guides/GUIA_DESPLIEGUE_RAILWAY_CONSERVAR_DATOS_2026-09-07.md`
+
+## Propuestas posteriores (no implementadas en RC42)
+
+- [`Organización visual de asientos y recepción (2026-11-28)`](../analysis/PROPUESTA_ORGANIZACION_VISUAL_ASIENTOS_2026-11-28.md) — asignación de sillas, reservas, listado familiar, PDF compacto y tarjetas QR; pendiente de desarrollo y QA.
