@@ -83,3 +83,22 @@ jobs:
 
       - name: Build production image
         run: docker build --pull --tag eventstudio:ci .
+
+  ux-focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - name: Targeted UX contracts (independent of legacy gate)
+        run: npm run test:ux-focused
+      - name: Install browser QA
+        run: |
+          python3 -m pip install --requirement requirements-qa.txt
+          python3 -m playwright install --with-deps chromium
+      - name: Isolated UX browser tests
+        run: |
+          python3 tests/ux01-search-browser.py
+          python3 tests/ux02-viewer-browser.py
