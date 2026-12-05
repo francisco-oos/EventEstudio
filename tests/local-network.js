@@ -39,7 +39,12 @@ assert.deepEqual(localUrls("192.168.10.24",3000),{
 
 const locked=lockedDependencyVersions();
 assert.equal(locked["better-sqlite3"],"12.11.1");
-assert.equal(locked.express,"4.22.2");
+assert.equal(locked.express,"4.22.3");
+// SEC-01: direct and transitive versions actually audited, not merely manifest ranges.
+const patchedLock=require("../package-lock.json").packages;
+for(const [name,version] of Object.entries({"adm-zip":"0.6.1","body-parser":"1.20.9","brace-expansion":"5.0.12","compression":"1.8.2","express":"4.22.3","minimatch":"11.0.10","multer":"2.5.0","proxy-addr":"2.0.8","qs":"6.16.1"})){
+  assert.equal(patchedLock[`node_modules/${name}`]?.version,version,`SEC-01: ${name}`);
+}
 assert.equal(Object.keys(locked).length,Object.keys(require("../package.json").dependencies).length);
 
 const windowsNode="C:\\Program Files\\nodejs\\node.exe";

@@ -3,34 +3,32 @@ name: Security remediation candidate
 on:
   push:
     branches: [fix/security-dependencies-2026-12-05]
-    paths:
-      - '.github/workflows/security-remediation.yml'
-      - 'scripts/security-remediation-candidate.js'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  resolve-and-test:
+  verify-persisted-lock:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20.x, 22.x]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
-      - name: Resolve targeted patched dependencies
-        run: |
-          node scripts/security-remediation-candidate.js
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          node -e 'const p=require("./package-lock.json").packages; for(const k of Object.keys(p)) if(/\/(adm-zip|compression|express|multer|body-parser|proxy-addr|qs|brace-expansion|minimatch)$/.test(k)) console.log(k,p[k].version)'
-      - name: Export reproducible candidate manifests
-        run: |
-          node -e 'for(const f of ["package.json","package-lock.json"]){const s=require("fs").readFileSync(f).toString("base64"); for(let i=0;i<s.length;i+=2000) console.log("MANIFEST_"+f+"_"+String(i/2000).padStart(4,"0")+":"+s.slice(i,i+2000));}'
+          node-version: ${{ matrix.node }}
       - name: Require zero production advisories
         run: npm audit --omit=dev --audit-level=low
-      - name: Install exactly from generated lock
+      - name: Install exactly from versioned lock
         run: npm ci
+      - name: Confirm lock integrity and patched versions
+        run: |
+          node tests/local-network.js
+          git diff --exit-code -- package.json package-lock.json
       - name: Security and representative functional regressions
         env:
           EVENTSTUDIO_PACKAGE_PROFILE: release
@@ -41,11 +39,3 @@ jobs:
           node tests/rc33-commerce-design-e2e.js
           node tests/rc41-production-readiness.js
           npm run audit
-      - name: Upload generated manifests for review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: candidate-security-manifests
-          path: |
-            package.json
-            package-lock.json
