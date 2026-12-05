@@ -16,6 +16,9 @@ motions=json.loads((DESIGN/'motion_timelines.json').read_text(encoding='utf-8'))
 prints=json.loads((DESIGN/'print_layouts.json').read_text(encoding='utf-8'))
 qrframes=json.loads((DESIGN/'qr_frames.json').read_text(encoding='utf-8'))
 families=json.loads((DESIGN/'palette_families.json').read_text(encoding='utf-8'))
+textures=json.loads((DESIGN/'surface_textures.json').read_text(encoding='utf-8'))
+typography=json.loads((DESIGN/'typography_presets.json').read_text(encoding='utf-8'))
+layout_families=sorted({r['design']['layoutFamily'] for r in recipes})
 experiences=json.loads((ROOT/'config'/'experiences.json').read_text(encoding='utf-8'))
 defaults=json.loads((ROOT/'config'/'default-settings.json').read_text(encoding='utf-8'))
 
@@ -57,7 +60,7 @@ def api_handler(route):
     if path=='/api/admin/design/catalog':
         filtered,offset,limit=page_slice(recipes,query)
         items=[{'id':r['id'],'name':r['name'],'description':r.get('description',''),'eventTypes':r.get('eventTypes',[]),'tags':r.get('tags',[]),'thumbnail':r.get('thumbnail',{}),'design':{'layoutFamily':r['design']['layoutFamily'],'palette':r['design']['palette']}} for r in filtered[offset:offset+limit]]
-        return fulfill_json(route,{'schema':'eventstudio.design-catalog.v1','recipes':{'total':len(filtered),'offset':offset,'limit':limit,'items':items},'assetCategories':sorted(set(a['category'] for a in assets)),'components':components,'photoPresentations':photos,'motionTimelines':motions,'printLayouts':prints,'qrFrames':qrframes,'paletteFamilies':families,'colorHarmonies':harmonies,'qa':{'pass':True,'counts':{'recipes':65,'sectionStyles':103}}})
+        return fulfill_json(route,{'schema':'eventstudio.design-catalog.v1','recipes':{'total':len(filtered),'offset':offset,'limit':limit,'items':items},'assetCategories':sorted(set(a['category'] for a in assets)),'components':components,'photoPresentations':photos,'motionTimelines':motions,'printLayouts':prints,'qrFrames':qrframes,'paletteFamilies':families,'surfaceTextures':textures,'typographyPresets':typography,'layoutFamilies':layout_families,'colorHarmonies':harmonies,'qa':{'pass':True,'counts':{'recipes':65,'sectionStyles':103}}})
     if path=='/api/admin/design/assets':
         filtered,offset,limit=page_slice(assets,query)
         return fulfill_json(route,{'total':len(filtered),'offset':offset,'limit':limit,'categories':sorted(set(a['category'] for a in assets)),'items':filtered[offset:offset+limit]})
@@ -106,6 +109,7 @@ def main():
         page.route('https://eventstudio.test/**',lambda route: route.abort())
         page.route('https://eventstudio.test/design-assets/**',lambda route: route.fulfill(status=200,content_type='image/svg+xml',body=svg('asset')) )
         page.route('https://eventstudio.test/api/**',api_handler)
+        page.route('https://eventstudio.test/design-color-engine.js*',lambda route: route.fulfill(status=200,content_type='application/javascript',body=(PUBLIC/'design-color-engine.js').read_text(encoding='utf-8')))
         page.set_content(build_inline_html(),wait_until='domcontentloaded')
         page.wait_for_selector('[data-recipe]')
         assert 'Ariana y Francisco' in page.locator('#eventLabel').inner_text()

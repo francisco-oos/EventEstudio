@@ -1121,7 +1121,6 @@ function openLightbox(i,origin=null){
   });
   photoViewer.open(i,origin);
 }
-function closeLightbox(){photoViewer?.dismiss();}
 function countdown(){const target=new Date(settings.event.dateTime).getTime();const tick=()=>{const d=Math.max(0,target-Date.now());$('days').textContent=Math.floor(d/86400000);$('hours').textContent=Math.floor(d/3600000)%24;$('minutes').textContent=Math.floor(d/60000)%60;$('seconds').textContent=Math.floor(d/1000)%60;};tick();setInterval(tick,1000);}
 async function invite(){
   const token=new URLSearchParams(location.search).get('i');
