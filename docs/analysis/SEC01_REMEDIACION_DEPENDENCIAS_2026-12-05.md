@@ -13,7 +13,7 @@ Estado: investigación y candidato aislado. NO desplegar. Rama desde main RC42, 
 | adm-zip | 0.6.0 | 0.6.1 | Conjunto de fallos ZIP, incluido GHSA-8238-w5pm-2374 |
 | multer | 2.2.0 | 2.5.0 | Conjunto de fallos multipart, incluido GHSA-q7qp-rjg7-q26m |
 | brace-expansion | 5.0.9 | 5.0.12 | GHSA-q2hr-2g5m-vwhr, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p |
-| minimatch | 10.2.5 | 11.0.8 | GHSA-g3hv-75wg-m249 y GHSA-c859-jr93-m5j4, salto mayor requiere QA de archiver/readdir-glob/Excel |
+| minimatch | 10.2.5 | 11.0.10 | GHSA-g3hv-75wg-m249 y GHSA-c859-jr93-m5j4, salto mayor requiere QA de archiver/readdir-glob/Excel |
 
 Referencias oficiales: https://github.com/advisories/GHSA-jqcg-44mw-7w3h , https://github.com/advisories/GHSA-27r3-jxmh-p828 , https://github.com/advisories/GHSA-6pq8-jhm2-2vcw , https://github.com/advisories/GHSA-vc2v-76pw-4v95 , https://github.com/advisories/GHSA-8238-w5pm-2374 , https://github.com/advisories/GHSA-q7qp-rjg7-q26m , https://github.com/advisories/GHSA-q2hr-2g5m-vwhr , https://github.com/advisories/GHSA-c859-jr93-m5j4 .
 
@@ -24,3 +24,6 @@ Referencias oficiales: https://github.com/advisories/GHSA-jqcg-44mw-7w3h , https
 - El test visual histórico RC32 ya falla en main; no suprimirlo ni confundirlo con la seguridad. Diagnóstico separado, gate final pendiente.
 - Si una dependencia no dispone de versión segura o rompe compatibilidad, evaluar sustitución encapsulada con pruebas de equivalencia y migración. No reescribir ZIP, Express ni upload sin demostrar necesidad.
 - Sin datos reales, claves, cambios en producción ni merge. El workflow candidato tiene solo lectura, exporta únicamente package.json y package-lock.json y usa npm para generar metadata. No persistir archivos hasta recuperar y revisar el resultado. Versiones objetivo basadas en advisories, aún no validadas por ejecución.
+
+## Primera ejecución
+Run 47577012272: npm resolvió las nueve versiones; la auditoría no reprodujo los 12 hallazgos iniciales, pero detectó GHSA-3924-r96c-gp9w (baja, minimatch 11.0.8). Aviso actualizado el 4 de diciembre de 2026; parche 11.0.10. Se actualiza el candidato y se conserva el gate de cero hallazgos. Las pruebas funcionales fueron omitidas por el gate fallido, no se declaran aprobadas.
