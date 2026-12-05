@@ -13,6 +13,7 @@ const ExcelJS=require("exceljs");
 const PDFDocument=require("pdfkit");
 const archiverModule=require("archiver");
 const db=require("./db");
+const seatingGeometry=require("../public/seating-geometry");
 const commerce=require("./commerce");
 const themes=require("../config/themes.json");
 const qrTemplates=require("../config/qr-templates.json");
@@ -1080,7 +1081,8 @@ function seatingSnapshot(eventId,{confirmedOnly=false}={}){
     const tableKeys=new Set(tableAssignments.map(item=>`${item.guestId}:${item.personKey}`));
     const tablePeople=people.filter(person=>tableKeys.has(`${person.guestId}:${person.personKey}`));
     const families=[...new Set(tablePeople.map(person=>person.family))];
-    return {...table,occupied:tableAssignments.length,available:Math.max(0,table.capacity-tableAssignments.length),families};
+    const blockedSeatIndices=assignments.filter(a=>a.tableId===table.id&&!activeKeys.has(`${a.guestId}:${a.personKey}`)).map(a=>a.seatIndex);
+    return {...table,occupied:tableAssignments.length,available:Math.max(0,table.capacity-tableAssignments.length),blockedSeatIndices,families};
   });
   const zones=db.prepare(`
     SELECT id,type,shape,label,x,y,width,height,rotation,order_index AS orderIndex
@@ -2029,12 +2031,11 @@ function drawSeatingPlanPdf(doc,{settings,snapshot}){
     doc.fillColor(palette.paper).strokeColor(palette.accent).lineWidth(1.35);
     if(table.shape==="round")doc.ellipse(cx,cy,w/2,h/2).fillAndStroke();
     else doc.roundedRect(x,y,w,h,Math.min(12,w/5,h/5)).fillAndStroke();
-    const dots=Math.min(Number(table.capacity)||0,16);
-    for(let index=0;index<dots;index++){
-      const angle=Math.PI*2*index/Math.max(1,dots)-Math.PI/2;
-      const dx=cx+Math.cos(angle)*Math.max(2,w/2-5),dy=cy+Math.sin(angle)*Math.max(2,h/2-5);
+    for(const seat of seatingGeometry.seatStates(table,snapshot.people)){
+      const dx=x+w*seat.x/100,dy=y+h*seat.y/100;
+      const color=seat.state==="occupied"?"#3f8f66":seat.state==="outside-view"?"#a8aeb9":"#ffffff";
       doc.circle(dx,dy,Math.max(1.2,Math.min(2.1,Math.min(w,h)/20)))
-        .fillColor(index<Number(table.occupied||0)?"#3f8f66":"#ffffff").strokeColor(index<Number(table.occupied||0)?"#3f8f66":"#7e91ab").lineWidth(.6).fillAndStroke();
+        .fillColor(color).strokeColor("#7e91ab").lineWidth(.6).fillAndStroke();
     }
     drawBoundedText(doc,table.name||"Mesa",{
       x:x+5,y:cy-15,width:Math.max(12,w-10),height:17,font:"Times-Bold",size:Math.min(12,Math.max(6.5,w/5)),minSize:5.7,color:palette.ink
@@ -2072,7 +2073,7 @@ function drawSeatingRosterPdf(doc,{settings,snapshot,palette}){
   addPage();
 
   for(const table of snapshot.tables){
-    const people=snapshot.people.filter(person=>Number(person.assignment?.tableId)===Number(table.id));
+    const people=seatingGeometry.roster(table,snapshot.people).flatMap(group=>group.people);
     const chunks=people.length?Array.from({length:Math.ceil(people.length/10)},(_,index)=>people.slice(index*10,index*10+10)):[[]];
     chunks.forEach((chunk,chunkIndex)=>{
       const peopleText=chunk.length?chunk.map(person=>`${person.assignment?.seatIndex||"-"}. ${person.name} · ${person.family}${person.type==="child"?" · Niño":""}`).join("\n"):"Sin personas asignadas en esta vista.";
@@ -6351,7 +6352,7 @@ app.put("/api/admin/seating/assignment",authRequired,eventAllowed,featureRequire
       if(!occupied.has(candidate)){seatIndex=candidate;break;}
     }
   }
-  if(seatIndex<1||seatIndex>table.capacity||occupied.has(seatIndex)){
+  if(!Number.isInteger(seatIndex)||seatIndex<1||seatIndex>table.capacity||occupied.has(seatIndex)){
     return res.status(409).json({error:`${table.name} ya no tiene un asiento disponible.`});
   }
   db.prepare(`

@@ -12,7 +12,7 @@
     "start": "node src/server.js",
     "local": "node scripts/iniciar-local.js",
     "seed": "node src/seed.js",
-    "test": "node tests/project-integrity.js && node tests/source-references.js && node tests/mobile-ui.js && node tests/local-network.js && node tests/rc14-regressions.js && node tests/data-safety.js && node tests/security-database.js && node tests/commerce-migration.js && npm run test:production-migration && node tests/origin-policy.js && node tests/security-headers.js && node tests/commerce-journeys.js && npm run test:functional-parity && node tests/smoke.js && node tests/restore.js && npm run test:rc15 && npm run test:rc15.1 && npm run test:rc17 && npm run test:rc19 && npm run test:animations && npm run test:rc20 && npm run test:rc21 && npm run test:rc22 && npm run test:rc23 && npm run test:rc24 && npm run test:rc25 && npm run test:rc27 && npm run test:rc28 && npm run test:rc29 && npm run test:rc30 && npm run test:rc31 && npm run test:rc32 && npm run test:rc33 && npm run test:rc34 && npm run test:rc35 && npm run test:rc36 && npm run test:rc38 && npm run test:rc39 && npm run test:rc40 && npm run test:rc41 && npm run test:rc42 && npm run test:v5 && npm run test:ux01 && npm run test:ux04 && npm run test:ux02",
+    "test": "node tests/project-integrity.js && node tests/source-references.js && node tests/mobile-ui.js && node tests/local-network.js && node tests/rc14-regressions.js && node tests/data-safety.js && node tests/security-database.js && node tests/commerce-migration.js && npm run test:production-migration && node tests/origin-policy.js && node tests/security-headers.js && node tests/commerce-journeys.js && npm run test:functional-parity && node tests/smoke.js && node tests/restore.js && npm run test:rc15 && npm run test:rc15.1 && npm run test:rc17 && npm run test:rc19 && npm run test:animations && npm run test:rc20 && npm run test:rc21 && npm run test:rc22 && npm run test:rc23 && npm run test:rc24 && npm run test:rc25 && npm run test:rc27 && npm run test:rc28 && npm run test:rc29 && npm run test:rc30 && npm run test:rc31 && npm run test:rc32 && npm run test:rc33 && npm run test:rc34 && npm run test:rc35 && npm run test:rc36 && npm run test:rc38 && npm run test:rc39 && npm run test:rc40 && npm run test:rc41 && npm run test:rc42 && npm run test:v5 && npm run test:ux01 && npm run test:ux04 && npm run test:ux02 && npm run test:ven01",
     "test:rc15": "node tests/rc15-regressions.js",
     "test:rc15.1": "node tests/rc15-1-login-hotfix.js",
     "audit": "node scripts/audit-project.js",
@@ -55,7 +55,8 @@
     "test:ux01": "node tests/ux01-search.js",
     "test:ux04": "node tests/ux04-gifts.js",
     "test:ux02": "node tests/ux02-viewer.js",
-    "test:ux-focused": "npm run test:ux01 && npm run test:ux02 && npm run test:ux04"
+    "test:ux-focused": "npm run test:ux01 && npm run test:ux02 && npm run test:ux04 && npm run test:ven01",
+    "test:ven01": "node tests/ven01-geometry.js"
   },
   "dependencies": {
     "adm-zip": "^0.6.0",

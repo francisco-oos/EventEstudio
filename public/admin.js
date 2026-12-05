@@ -1971,13 +1971,17 @@ function updateSeatingStats(){
   if($('seatingAvailableCount'))$('seatingAvailableCount').textContent=seatingState.summary.availableSeats??Math.max(0,seatingState.summary.capacity-seatingState.summary.assigned);
 }
 function seatDots(table){
-  const count=Math.min(Number(table.capacity)||0,16);
-  return Array.from({length:count},(_,index)=>{
-    const angle=(Math.PI*2*index)/Math.max(1,count)-Math.PI/2;
-    const x=50+Math.cos(angle)*48;
-    const y=50+Math.sin(angle)*48;
-    const occupied=index<Number(table.occupied||0);
-    return `<i class="seat-dot ${occupied?'occupied':''}" style="left:${x}%;top:${y}%"></i>`;
+  return EventStudioSeating.seatStates(table,seatingState.people).map(seat=>{
+    const label=seat.person?seat.person.name:seat.state==='outside-view'?'Asignado fuera de esta vista':'Libre';
+    return `<i class="seat-dot ${seat.state}" title="${esc(seat.index+' · '+label)}" style="left:${seat.x}%;top:${seat.y}%"></i>`;
+  }).join('');
+}
+function renderSeatInspector(table){
+  const node=$('floorSeatList');if(!node)return;
+  if(!table||!table.id){node.innerHTML='';return;}
+  node.innerHTML=EventStudioSeating.seatStates(table,seatingState.people).map(seat=>{
+    const name=seat.person?seat.person.name:seat.state==='outside-view'?'Asignado fuera de esta vista':'Libre';
+    return `<div class="floor-seat-row"><span class="seat-indicator ${seat.state}">${seat.index}</span><span>${esc(name)}</span></div>`;
   }).join('');
 }
 function renderSeatingCanvas(){
@@ -2033,6 +2037,7 @@ function selectFloorItem(item,kind,rerender=true){
   $('floorItemCapacityLabel')?.classList.toggle('hidden',kind!=='table');
   $('floorZoneTypeLabel')?.classList.toggle('hidden',kind!=='zone');
   $('floorZoneShapeLabel')?.classList.toggle('hidden',kind!=='zone');
+  renderSeatInspector(kind==='table'?item:null);
   if(rerender)renderSeatingCanvas();
 }
 function updateSelectedFloorItem(){
@@ -2053,7 +2058,7 @@ function updateSelectedFloorItem(){
   const desired=Math.max(0,Math.min(list.length-1,(Number($('floorItemOrder').value)||1)-1));
   if(current!==desired){list.splice(current,1);list.splice(desired,0,selectedFloorItem);}
   markSeatingLayoutDirty();
-  renderSeatingCanvas();renderSeatingPeople();
+  renderSeatingCanvas();renderSeatingPeople();renderSeatInspector(selectedFloorItem._kind==='table'?selectedFloorItem:null);
 }
 ['floorItemName','floorItemShape','floorItemCapacity','floorItemOrder','floorItemWidth','floorItemHeight','floorZoneType','floorZoneShape'].forEach(id=>$(id)?.addEventListener('change',updateSelectedFloorItem));
 function addFloorTable(shape){
@@ -2132,10 +2137,11 @@ function renderSeatingPeople(){
 $('seatingPeopleSearch')?.addEventListener('input',renderSeatingPeople);
 async function loadSeating(){
   if(!eventId)return;
-  const mode=$('seatingMode')?.value||'planned';
+  const mode=$('seatingMode')?.value||'planned',targetEvent=eventId,revision=workspaceRevision;
   try{
-    const response=await api(`/api/admin/seating?mode=${encodeURIComponent(mode)}`);
-    seatingState=await readJson(response,'Plano de mesas');selectedFloorItem=null;
+    const response=await api(`/api/admin/seating?mode=${encodeURIComponent(mode)}`,{eventId:targetEvent});
+    const loaded=await readJson(response,'Plano de mesas');if(targetEvent!==eventId||revision!==workspaceRevision||mode!==$('seatingMode')?.value)return;
+    seatingState=loaded;selectedFloorItem=null;
     seatingLayoutDirty=false;seatingSaveStatus('');
     $('floorInspectorEmpty')?.classList.remove('hidden');$('floorInspectorFields')?.classList.add('hidden');
     updateSeatingStats();
@@ -4085,6 +4091,7 @@ Object.assign(STATIC_I18N.en,{
   'Solicitar confirmación de asistencia':'Request attendance confirmation',
   'Si está apagado, la invitación pública funciona normalmente y no muestra RSVP.':'When disabled, the public invitation works normally and does not show RSVP.',
   'Regalos y aportaciones':'Gifts and contributions','Opciones de regalo':'Gift options',
+  'Visibilidad de obsequios':'Gift visibility','Opcional. El invitado siempre puede continuar sin regalar. Estas opciones no modifican las confirmaciones ni los métodos activos.':'Optional. Guests can always continue without giving a gift. These options do not change RSVPs or active methods.','Mostrar un acceso discreto al principio de la invitación':'Show a discreet link near the start of the invitation','Presentar tarjeta de agradecimiento al confirmar':'Show a thank-you card after accepting','Presentar tarjeta afectuosa cuando no pueda asistir':'Show a thank-you card after declining',
   'Activa una o varias alternativas. Cada método se configura de forma independiente y sólo los métodos activos se muestran en la invitación.':'Enable one or more options. Each method is configured independently and only active methods appear in the invitation.',
   'Título general':'General title','Mensaje general':'General message','(opcional)':'(optional)','Descripción general':'General description',
   'Lluvia de sobres':'Cash envelopes','Activar lluvia de sobres y buzón físico':'Enable cash envelopes and physical mailbox',
@@ -4109,6 +4116,7 @@ Object.assign(STATIC_I18N.pt,{
   'Solicitar confirmación de asistencia':'Solicitar confirmação de presença',
   'Si está apagado, la invitación pública funciona normalmente y no muestra RSVP.':'Quando desativado, o convite público funciona normalmente e não mostra a confirmação.',
   'Regalos y aportaciones':'Presentes e contribuições','Opciones de regalo':'Opções de presente',
+  'Visibilidad de obsequios':'Visibilidade dos presentes','Opcional. El invitado siempre puede continuar sin regalar. Estas opciones no modifican las confirmaciones ni los métodos activos.':'Opcional. O convidado pode sempre continuar sem oferecer um presente. Estas opções não alteram as confirmações nem os métodos ativos.','Mostrar un acceso discreto al principio de la invitación':'Mostrar um acesso discreto no início do convite','Presentar tarjeta de agradecimiento al confirmar':'Mostrar cartão de agradecimento após confirmar','Presentar tarjeta afectuosa cuando no pueda asistir':'Mostrar cartão de agradecimento após recusar',
   'Activa una o varias alternativas. Cada método se configura de forma independiente y sólo los métodos activos se muestran en la invitación.':'Ative uma ou mais opções. Cada método é configurado de forma independente e somente os métodos ativos aparecem no convite.',
   'Título general':'Título geral','Mensaje general':'Mensagem geral','(opcional)':'(opcional)','Descripción general':'Descrição geral',
   'Lluvia de sobres':'Chuva de envelopes','Activar lluvia de sobres y buzón físico':'Ativar chuva de envelopes e caixa física',

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.42-ux02" rel="stylesheet"/></head><body class="admin-page">
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.42-ven01" rel="stylesheet"/></head><body class="admin-page">
 <section class="login-screen" id="loginScreen">
 <div class="login-visual">
 <div class="login-brand-mark">ES</div>
@@ -751,7 +751,7 @@
 <label id="floorItemCapacityLabel">Capacidad<input id="floorItemCapacity" max="30" min="1" type="number"/></label>
 <label>Orden<input id="floorItemOrder" min="1" type="number"/></label>
 <div class="inspector-dimensions"><label>Ancho %<input id="floorItemWidth" max="70" min="6" type="number"/></label><label>Alto %<input id="floorItemHeight" max="70" min="6" type="number"/></label></div>
-<button class="danger-outline-btn" id="deleteFloorItemBtn" type="button">Eliminar del plano</button>
+<div id="floorSeatList" class="floor-seat-list" aria-label="Posiciones de la mesa"></div><button class="danger-outline-btn" id="deleteFloorItemBtn" type="button">Eliminar del plano</button>
 </div>
 </aside>
 </div>
@@ -898,4 +898,4 @@
 <div class="photo-viewer-caption"><strong id="adminPhotoViewerTitle"></strong><p id="adminPhotoViewerMessage"></p><small id="adminPhotoViewerCounter"></small></div>
 </div>
 </dialog>
-<script src="/search-assist.js?v=6.16.0-rc.42"></script><script src="/admin.js?v=6.16.0-rc.42-ux02"></script></body></html>
+<script src="/seating-geometry.js?v=6.16.0-rc.42"></script><script src="/search-assist.js?v=6.16.0-rc.42"></script><script src="/admin.js?v=6.16.0-rc.42-ven01"></script></body></html>
