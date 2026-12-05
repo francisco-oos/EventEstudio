@@ -159,6 +159,9 @@ function renderEvents(){
   }
 }
 function resetWorkspaceState(){
+  guestSearchController?.clear(false);guestSearchIndex=[];guestSearchSource=null;
+  if($('guestStatusFilter'))$('guestStatusFilter').value='';
+  if($('selectAllGuests'))$('selectAllGuests').checked=false;
   settings={};guests=[];photos=[];themes=[];qrTemplates=[];eventTypes=[];featureAccess={};featureContext=[];photosLoadedForEvent=0;guestsLoadedForEvent=0;tableNamesLoadedForEvent=0;tableNames=[];
   storeData=null;storePreviewUrl='';storePreviewProductId=0;storeComposerEnabledIds.clear();
   seatingState=null;selectedFloorItem=null;seatingLayoutDirty=false;
@@ -207,9 +210,12 @@ async function ensureGuestsLoaded({force=false}={}){
   if(!eventId||featureAccess.guests===false)return;
   if(!force&&guestsLoadedForEvent===eventId)return;
   try{
-    const response=await api('/api/admin/guests');
-    guests=await readJson(response,'Invitados');
-    guestsLoadedForEvent=eventId;
+    const targetEventId=eventId,revision=workspaceRevision;
+    const response=await api('/api/admin/guests',{eventId:targetEventId});
+    const loaded=await readJson(response,'Invitados');
+    if(targetEventId!==eventId||revision!==workspaceRevision)return;
+    guests=loaded;
+    guestsLoadedForEvent=targetEventId;
     renderGuests();
     renderPhysicalInvitationStudio();
   }catch(error){status(error.message||'No se pudieron cargar los invitados.',false);}
@@ -1363,20 +1369,26 @@ function guestNeedsSummary(guest){
     .map(value=>String(value||'').trim()).filter(Boolean).join(' · ');
 }
 
+var guestSearchController=null,guestSearchIndex=[],guestSearchSource=null;
+function currentGuestSearchIndex(){
+  if(guestSearchSource!==guests){guestSearchSource=guests;guestSearchIndex=EventStudioSearch.buildIndex(guests);}
+  return guestSearchIndex;
+}
 function renderGuests(){
-  const q=String($('guestSearch')?.value||'').trim().toLowerCase();
+  const index=currentGuestSearchIndex();
   const statusFilter=String($('guestStatusFilter')?.value||'');
-  const visible=guests.filter(g=>
-    (!statusFilter||g.status===statusFilter)
-    &&[g.family_name,g.phone,g.table_name,g.status].some(v=>String(v||'').toLowerCase().includes(q))
-  );
+  const applied=guestSearchController?.getApplied()||{};
+  const visible=EventStudioSearch.filter(index,{...applied,status:statusFilter});
+  const checked=new Set(selectedGuestIds().map(String));
+  const expanded=new Set([...$('guestRows').querySelectorAll('tr')].filter(row=>row.querySelector('details[open]')).map(row=>row.querySelector('.guest-select')?.value));
+  guestSearchController?.refreshIfOpen();
 
   $('guestRows').innerHTML=visible.map(g=>`<tr class="${g.is_test?'test-row':''}">
-    <td class="guest-select-cell"><input class="guest-select" type="checkbox" value="${g.id}" aria-label="Seleccionar ${esc(g.family_name)}"></td>
+    <td class="guest-select-cell"><input class="guest-select" type="checkbox" value="${g.id}" ${checked.has(String(g.id))?'checked':''} aria-label="Seleccionar ${esc(g.family_name)}"></td>
     <td class="guest-mobile-overview">
       <div class="guest-mobile-title"><strong>${g.is_test?'<span class="test-tag">PRUEBA</span> ':''}${esc(g.family_name)}</strong><span class="status-pill ${g.status}">${esc(guestStatusLabel(g.status))}</span></div>
       <div class="guest-mobile-meta"><span>☎ ${esc(g.phone||'Sin teléfono')}</span><span>⌾ ${esc(g.table_name||'Sin mesa')}</span><span>${Number(g.adults??0)+Number(g.children??0)}/${Number(g.max_adults||0)+Number(g.max_children||0)} lugares</span></div>
-      <details class="guest-mobile-details"><summary>Ver seguimiento y detalles</summary>${invitationFlowHtml(g)}<dl><div><dt>Adultos</dt><dd>${g.adults??0}/${g.max_adults}</dd></div><div><dt>Niños</dt><dd>${g.children??0}/${g.max_children}</dd></div><div><dt>Restricciones</dt><dd>${esc(guestNeedsSummary(g)||'Ninguna registrada')}</dd></div></dl></details>
+      <details class="guest-mobile-details" ${expanded.has(String(g.id))?'open':''}><summary>Ver seguimiento y detalles</summary>${invitationFlowHtml(g)}<dl><div><dt>Adultos</dt><dd>${g.adults??0}/${g.max_adults}</dd></div><div><dt>Niños</dt><dd>${g.children??0}/${g.max_children}</dd></div><div><dt>Restricciones</dt><dd>${esc(guestNeedsSummary(g)||'Ninguna registrada')}</dd></div></dl></details>
     </td>
     <td class="guest-desktop-cell">${g.is_test?'<span class="test-tag">PRUEBA</span> ':''}${esc(g.family_name)}</td>
     <td class="guest-desktop-cell">${esc(g.phone)}</td>
@@ -1395,22 +1407,6 @@ function renderGuests(){
     </td>
   </tr>`).join('');
   $('guestEmptyState')?.classList.toggle('hidden',visible.length>0);
-
-  document.querySelectorAll('.copy').forEach(button=>{
-    button.onclick=async()=>{
-      await navigator.clipboard.writeText(button.dataset.url);
-      status('Enlace copiado.');
-    };
-  });
-  document.querySelectorAll('.edit-guest').forEach(button=>{
-    button.onclick=()=>openGuestEditor(Number(button.dataset.id));
-  });
-  document.querySelectorAll('.delete-guest').forEach(button=>{
-    button.onclick=()=>deleteGuest(Number(button.dataset.id),button.dataset.name);
-  });
-  document.querySelectorAll('.guest-select').forEach(input=>{
-    input.onchange=updateSelectedCount;
-  });
 
   renderInvitationFlowSummary();
   updateSelectedCount();
@@ -1877,7 +1873,21 @@ $('importForm').onsubmit=async event=>{
   status(response.ok?`Insertados: ${data.inserted||0} · Actualizados: ${data.updated||0} · Códigos generados: ${data.generatedCodes||0} · Omitidos: ${data.skipped||0}${warnings}`:(data.error||'No se pudo importar.'),response.ok);
   if(response.ok)await refreshGuestsAfterMutation();
 };
-$('guestSearch').oninput=renderGuests;$('guestStatusFilter')?.addEventListener('change',renderGuests);$('photoTableFilter').onchange=renderPhotos;$('photoStatusFilter')?.addEventListener('change',renderPhotos);$('generateQrBtn').onclick=()=>qr($('tableSelect').value);
+guestSearchController=EventStudioSearch.mount({
+  input:$('guestSearch'),list:$('guestSearchSuggestions'),applyButton:$('guestSearchApply'),clearButton:$('guestSearchClear'),
+  live:$('guestSearchLive'),activeLabel:$('guestSearchApplied'),
+  getSuggestions:q=>EventStudioSearch.suggest(currentGuestSearchIndex(),q,$('guestStatusFilter')?.value||''),
+  onApply:()=>renderGuests()
+});
+$('guestStatusFilter')?.addEventListener('change',renderGuests);
+$('guestRows').addEventListener('click',async event=>{
+  const button=event.target.closest('button');if(!button||!event.currentTarget.contains(button))return;
+  if(button.classList.contains('copy')){
+    try{await navigator.clipboard.writeText(button.dataset.url);status('Enlace copiado.');}
+    catch{status('No se pudo copiar el enlace. Puedes abrirlo y copiar la dirección.',false);}
+  }else if(button.classList.contains('edit-guest'))openGuestEditor(Number(button.dataset.id));
+  else if(button.classList.contains('delete-guest'))deleteGuest(Number(button.dataset.id),button.dataset.name);
+});$('photoTableFilter').onchange=renderPhotos;$('photoStatusFilter')?.addEventListener('change',renderPhotos);$('generateQrBtn').onclick=()=>qr($('tableSelect').value);
 document.querySelectorAll('[data-guest-jump]').forEach(button=>button.addEventListener('click',()=>{
   $(button.dataset.guestJump)?.scrollIntoView({behavior:'smooth',block:'start'});
 }));
@@ -2189,7 +2199,7 @@ $('downloadSeatingPdfBtn')?.addEventListener('click',async()=>{
 });
 
 function selectedGuestIds(){return [...document.querySelectorAll('.guest-select:checked')].map(x=>Number(x.value));}
-function updateSelectedCount(){if($('selectedCount'))$('selectedCount').textContent=`${selectedGuestIds().length} seleccionados`;}
+function updateSelectedCount(){const count=selectedGuestIds().length,total=$('guestRows').querySelectorAll('.guest-select').length;if($('selectedCount'))$('selectedCount').textContent=`${count} seleccionados`;const all=$('selectAllGuests');if(all){all.checked=total>0&&count===total;all.indeterminate=count>0&&count<total;}}
 document.addEventListener('change',e=>{if(e.target.classList.contains('guest-select'))updateSelectedCount();});
 $('selectAllGuests')?.addEventListener('change',e=>{document.querySelectorAll('.guest-select').forEach(x=>x.checked=e.target.checked);updateSelectedCount();});
 $('sendPendingBtn')?.addEventListener('click',()=>{document.querySelectorAll('.guest-select').forEach(x=>{const g=guests.find(y=>y.id===Number(x.value));x.checked=g?.status==='pending';});updateSelectedCount();});

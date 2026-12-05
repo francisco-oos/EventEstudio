@@ -1,0 +1,38 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const S=require('../public/search-assist.js');
+function runTests(S,check){
+  const data=[{id:1,family_name:"Familia García",attendee_names:"Ana García y Luis García",phone:"(993) 123-4567",table_name:"Mesa 1",status:"confirmed"},{id:2,family_name:"Familia García",attendee_names:"Ana Pérez;José López",table_name:"Mesa 2",status:"pending"},{id:3,family_name:"López",attendee_names:"María\nPedro",table_name:"Mesa 2",status:"declined"},{id:4,family_name:"Grupo sin nombre",status:"pending"}];
+  const idx=S.buildIndex(data), ids=rows=>rows.map(row=>row.id).join(",");
+  check(S.normalize("  GARCÍA  López ")==="garcia lopez","acentos y espacios");
+  check(S.names("Ana y Luis;José,\nMaría").length===4,"formato RSVP existente");
+  check(ids(S.filter(idx,{query:"ana garcia"}))==="1,2","términos cruzados");
+  check(ids(S.filter(idx,{query:"jose lopez"}))==="2","acompañante");
+  check(ids(S.filter(idx,{query:"9931234567"}))==="1","teléfono normalizado");
+  check(ids(S.filter(idx,{query:"mesa 2",status:"pending"}))==="2","estado y mesa");
+  check(ids(S.filter(idx,{id:"2",query:"irrelevante"}))==="2","selección por ID");
+  check(ids(S.filter(idx,{id:"2",status:"confirmed"}))==="","intersección de filtros");
+  check(ids(S.filter(idx,{}))==="1,2,3,4","limpiar");
+  check(S.suggest(idx,"garcia").map(x=>x.id).join(",")==="1,2","homónimos separados");
+  check(S.suggest(idx,"jose")[0].detail.includes("José López"),"detalle de acompañante");
+  check(S.suggest(idx,"garcia","pending")[0].id==="2","sugerencias por estado");
+  check(S.suggest(idx,"").length===0,"sin sugerencias vacías");
+  check(S.suggest(idx,"noexiste").length===0,"sin coincidencias");
+  check(S.suggest(idx,"familia","",1).length===1,"límite de sugerencias");
+  check(!S.suggest(idx,"ana")[0].detail.includes("993"),"no exponer teléfono completo");
+  const big=S.buildIndex(Array.from({length:1200},(_,i)=>({id:i,family_name:"Familia "+i,attendee_names:"Persona "+i,status:"confirmed"})));
+  check(S.suggest(big,"familia 1199")[0].id==="1199","relevancia en 1200 grupos");
+  check(S.suggest(big,"familia").length===8,"límite en 1200 grupos");
+  check(S.filter(S.buildIndex([{id:5,family_name:"Otro evento"}]),{id:1}).length===0,"índice nuevo sin datos anteriores");
+}
+let passed=0;runTests(S,(ok,label)=>{assert.ok(ok,label);passed++;});
+const admin=fs.readFileSync(path.join(__dirname,'../public/admin.js'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../public/admin.html'),'utf8');
+assert.ok(!admin.includes("$('guestSearch').oninput=renderGuests"));
+assert.ok(admin.includes('onApply:()=>renderGuests()'));
+assert.ok(admin.includes('guestSearchController?.clear(false)'));
+assert.ok(admin.includes('targetEventId!==eventId||revision!==workspaceRevision'));
+assert.ok(html.includes('role="combobox"')&&html.includes('id="guestSearchSuggestions"'));
+console.log('UX01: '+passed+' casos de lógica + 5 contratos de integración OK');

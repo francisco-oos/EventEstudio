@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.42" rel="stylesheet"/></head><body class="admin-page">
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.42-ux01" rel="stylesheet"/></head><body class="admin-page">
 <section class="login-screen" id="loginScreen">
 <div class="login-visual">
 <div class="login-brand-mark">ES</div>
@@ -599,7 +599,7 @@
 <h2>Invitados y mensajes</h2>
 </div>
 <div class="guest-filters">
-<label>Buscar<input id="guestSearch" placeholder="Familia, teléfono o mesa" type="search"/></label>
+<div class="es-search-assist"><label for="guestSearch">Buscar invitado</label><div class="es-search-input"><input id="guestSearch" placeholder="Nombre, familia, teléfono o mesa" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="guestSearchSuggestions" autocomplete="off"/><button type="button" class="mini-btn" id="guestSearchApply">Buscar</button><button type="button" class="mini-btn" id="guestSearchClear" aria-label="Limpiar búsqueda">×</button></div><div class="es-search-suggestions" id="guestSearchSuggestions" role="listbox" aria-label="Coincidencias" hidden></div><small id="guestSearchApplied" class="muted">Sin filtro de búsqueda</small><span class="es-search-live" id="guestSearchLive" role="status" aria-live="polite"></span></div>
 <label>Respuesta<select id="guestStatusFilter"><option value="">Todas</option><option value="pending">Pendientes</option><option value="confirmed">Confirmadas</option><option value="declined">No asistirán</option></select></label>
 </div>
 </div>
@@ -897,4 +897,4 @@
 <div class="photo-viewer-caption"><strong id="adminPhotoViewerTitle"></strong><p id="adminPhotoViewerMessage"></p><small id="adminPhotoViewerCounter"></small></div>
 </div>
 </dialog>
-<script src="/admin.js?v=6.16.0-rc.42"></script></body></html>
+<script src="/search-assist.js?v=6.16.0-rc.42"></script><script src="/admin.js?v=6.16.0-rc.42-ux01"></script></body></html>
