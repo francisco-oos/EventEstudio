@@ -1,0 +1,3 @@
+# VEN-02 — asignación explícita y zoom (2026-12-05)
+
+Incremento de editor proporcional: zoom 100–250%, ajuste de vista y desplazamiento por scroll; no es todavía escala métrica ni pinch. Inspector permite elegir persona y asiento libre específico, con confirmación de movimiento y rechazo de posición ocupada/fuera de vista; no descarta cambios de plano sin guardar. El servidor sigue siendo autoridad. Sin cambios de esquema ni reserva obligatoria aún. 10 contratos unitarios incluidos en test:ux-focused; ejecución CI pendiente. Debe probarse en navegador real, incluyendo asignación simultánea, cambios de evento, móvil y PDF. Proveedores, presupuestos e inventarios diferidos. Sin despliegue.

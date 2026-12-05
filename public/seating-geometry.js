@@ -28,5 +28,14 @@
     }
     return [...families.values()];
   }
-  return {positions,seatStates,roster};
+  function assignmentTarget(table,people,seatIndex,guestId,personKey){
+    if(!table?.id||!Number.isInteger(seatIndex)||seatIndex<1||seatIndex>Number(table.capacity))return {ok:false,reason:"invalid-seat"};
+    const person=(people||[]).find(p=>String(p.guestId)===String(guestId)&&p.personKey===personKey);
+    if(!person)return {ok:false,reason:"missing-person"};
+    const seat=seatStates(table,people).find(s=>s.index===seatIndex);
+    if(!seat||seat.state==="outside-view"||(seat.person&&(String(seat.person.guestId)!==String(guestId)||seat.person.personKey!==personKey)))return {ok:false,reason:"occupied"};
+    return {ok:true,body:{guestId:Number(guestId),personKey,tableId:Number(table.id),seatIndex}};
+  }
+  function clampZoom(value){return Math.min(2.5,Math.max(1,Number(value)||1));}
+  return {positions,seatStates,roster,assignmentTarget,clampZoom};
 });

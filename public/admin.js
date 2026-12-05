@@ -159,7 +159,7 @@ function renderEvents(){
   }
 }
 function resetWorkspaceState(){
-  guestSearchController?.clear(false);guestSearchIndex=[];guestSearchSource=null;
+  guestSearchController?.clear(false);guestSearchIndex=[];guestSearchSource=null;venueZoom=1;
   if($('guestStatusFilter'))$('guestStatusFilter').value='';
   if($('selectAllGuests'))$('selectAllGuests').checked=false;
   settings={};guests=[];photos=[];themes=[];qrTemplates=[];eventTypes=[];featureAccess={};featureContext=[];photosLoadedForEvent=0;guestsLoadedForEvent=0;tableNamesLoadedForEvent=0;tableNames=[];
@@ -1976,14 +1976,51 @@ function seatDots(table){
     return `<i class="seat-dot ${seat.state}" title="${esc(seat.index+' · '+label)}" style="left:${seat.x}%;top:${seat.y}%"></i>`;
   }).join('');
 }
+let venueZoom=1,venueAssignmentBusy=false;
+function setVenueZoom(value){
+  venueZoom=EventStudioSeating.clampZoom(value);
+  const canvas=$('seatingCanvas'),viewport=$('seatingViewport');
+  if(!canvas||!viewport||!viewport.clientHeight)return;
+  canvas.style.width=(venueZoom*100)+'%';
+  canvas.style.height=Math.round(viewport.clientHeight*venueZoom)+'px';
+  $('seatingZoomValue').textContent=Math.round(venueZoom*100)+'%';
+}
+$('seatingZoomIn')?.addEventListener('click',()=>setVenueZoom(venueZoom+.25));
+$('seatingZoomOut')?.addEventListener('click',()=>setVenueZoom(venueZoom-.25));
+$('seatingZoomReset')?.addEventListener('click',()=>{setVenueZoom(1);$('seatingViewport').scrollTo(0,0);});
+window.addEventListener('resize',()=>{if($('seatingViewport')?.clientHeight)setVenueZoom(venueZoom);});
 function renderSeatInspector(table){
   const node=$('floorSeatList');if(!node)return;
   if(!table||!table.id){node.innerHTML='';return;}
-  node.innerHTML=EventStudioSeating.seatStates(table,seatingState.people).map(seat=>{
+  const people=seatingState.people||[],seats=EventStudioSeating.seatStates(table,people);
+  const options=people.map(p=>`<option value="${esc(p.guestId+':'+p.personKey)}">${esc(p.name)} · ${esc(p.family)}</option>`).join('');
+  node.innerHTML='<label>Persona para asignar<select id="venueAssignPerson"><option value="">Selecciona una persona</option>'+options+'</select></label><p class="muted">Elige una persona y pulsa un asiento libre. Guarda el plano antes de asignar.</p>'+seats.map(seat=>{
     const name=seat.person?seat.person.name:seat.state==='outside-view'?'Asignado fuera de esta vista':'Libre';
-    return `<div class="floor-seat-row"><span class="seat-indicator ${seat.state}">${seat.index}</span><span>${esc(name)}</span></div>`;
+    return `<div class="floor-seat-row"><span class="seat-indicator ${seat.state}">${seat.index}</span><span>${esc(name)}</span>${seat.state==='free'?'<button type="button" class="mini-btn" data-venue-seat="'+seat.index+'">Asignar</button>':''}</div>`;
   }).join('');
 }
+$('floorSeatList')?.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-venue-seat]');if(!button||venueAssignmentBusy||!selectedFloorItem||selectedFloorItem._kind!=='table')return;
+  if(seatingLayoutDirty)return status('Guarda el plano antes de asignar asientos.',false);
+  const selected=$('venueAssignPerson')?.value||'',split=selected.indexOf(':');
+  if(split<1)return status('Selecciona primero una persona.',false);
+  const table=selectedFloorItem,seatIndex=Number(button.dataset.venueSeat);
+  const target=EventStudioSeating.assignmentTarget(table,seatingState.people,seatIndex,selected.slice(0,split),selected.slice(split+1));
+  if(!target.ok)return status('El asiento o la persona ya no están disponibles.',false);
+  const person=seatingState.people.find(p=>p.guestId===target.body.guestId&&p.personKey===target.body.personKey);
+  if(person?.assignment&&!confirm('Esta persona ya tiene un lugar. ¿Moverla al asiento seleccionado?'))return;
+  const targetEvent=eventId,revision=workspaceRevision;venueAssignmentBusy=true;button.disabled=true;
+  try{
+    const response=await api('/api/admin/seating/assignment',{eventId:targetEvent,method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(target.body)});
+    await readJson(response,'Asignar asiento');
+    if(targetEvent!==eventId||revision!==workspaceRevision)return;
+    await loadSeating();
+    if(targetEvent!==eventId||revision!==workspaceRevision)return;
+    const updated=seatingState?.tables.find(t=>t.id===table.id);if(updated)selectFloorItem(updated,'table');
+    status('Asiento asignado.');
+  }catch(error){if(targetEvent===eventId&&revision===workspaceRevision)status(error.message,false);}
+  finally{venueAssignmentBusy=false;button.disabled=false;}
+});
 function renderSeatingCanvas(){
   const canvas=$('seatingCanvas');
   if(!canvas||!seatingState)return;
@@ -2145,7 +2182,7 @@ async function loadSeating(){
     seatingLayoutDirty=false;seatingSaveStatus('');
     $('floorInspectorEmpty')?.classList.remove('hidden');$('floorInspectorFields')?.classList.add('hidden');
     updateSeatingStats();
-    renderSeatingCanvas();renderSeatingPeople();
+    renderSeatingCanvas();renderSeatingPeople();setVenueZoom(venueZoom);
     if($('downloadSeatingPdfBtn'))$('downloadSeatingPdfBtn').textContent=mode==='confirmed'?'Exportar PDF confirmado':'Exportar PDF planeado';
   }catch(error){status(error.message,false);}
 }
