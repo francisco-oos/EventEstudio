@@ -27,7 +27,7 @@ const paymentGateway=require("./payments");
 const openpayGifts=require("./openpay-gifts");
 const giftMessagePresets=require("./gift-message-presets");
 const giftPersuasionPresets=require("./gift-persuasion-presets");
-const {normalizeBankDetails,normalizeOpenpayOptions,normalizeGiftMethods,legacyModeFromMethods,publicGiftProjection}=require("./gift-settings");
+const {normalizeBankDetails,normalizeGiftExperience,normalizeOpenpayOptions,normalizeGiftMethods,legacyModeFromMethods,publicGiftProjection}=require("./gift-settings");
 const {catalog:sealCatalog,normalizeSeal}=require("./seal-config");
 const {
   catalog:stationeryCatalog,
@@ -5086,6 +5086,7 @@ app.put("/api/admin/settings",authRequired,eventAllowed,(req,res)=>{
             ...(current.gifts||{}),
             ...incoming,
             methods,
+            experience:normalizeGiftExperience(current.gifts?.experience,incoming.experience),
             mode:legacyModeFromMethods(methods,openpay.enabled),
             link:safeHttpUrl(incoming.link??current.gifts?.link),
             bankInfo:legacyBankInfo,

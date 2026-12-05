@@ -575,6 +575,9 @@ function fillSettings(){
   setValue('giftTitle',gift.title||gift.cashTitle||'Regalos');
   setValue('giftMessage',gift.message||'');
   setValue('giftDescription',gift.description||gift.cashDescription||'');
+  setChecked('giftEarlyAccess',gift.experience?.earlyAccess===true);
+  setChecked('giftAfterConfirm',gift.experience?.afterConfirm===true);
+  setChecked('giftAfterDecline',gift.experience?.afterDecline===true);
   setChecked('giftCashEnabled',cashEnabled);
   setValue('giftCashInstructions',methods.cashEnvelopes?.instructions||gift.cashEnvelopeInstructions||((legacyMode==='cash-envelopes')?gift.description:'')||'');
   setChecked('giftRegistryEnabled',registryEnabled);
@@ -1656,6 +1659,7 @@ $('saveGiftBtn').onclick=async()=>{
     title:$('giftTitle').value,
     message:$('giftMessage').value,
     description:$('giftDescription').value,
+    experience:{earlyAccess:checked('giftEarlyAccess'),afterConfirm:checked('giftAfterConfirm'),afterDecline:checked('giftAfterDecline')},
     methods:{
       cashEnvelopes:{enabled:cashEnabled,instructions:$('giftCashInstructions')?.value||''},
       registry:{enabled:registryEnabled},

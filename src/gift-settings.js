@@ -117,6 +117,16 @@ function normalizeOpenpayOptions(current={},incoming={}){
 }
 
 
+function normalizeGiftExperience(current={},incoming={}){
+  const a=current&&typeof current==="object"?current:{},b=incoming&&typeof incoming==="object"?incoming:{};
+  const out={};
+  for(const key of ["earlyAccess","afterConfirm","afterDecline"]){
+    const value=b[key]??a[key];
+    out[key]=value===true||value===1||value==="true"||value==="1"||value==="yes";
+  }
+  return out;
+}
+
 function publicGiftProjection(gifts={},options={}){
   const source=gifts&&typeof gifts==="object"?gifts:{};
   const methods=normalizeGiftMethods(source,{});
@@ -138,6 +148,7 @@ function publicGiftProjection(gifts={},options={}){
     :{bankName:"",accountHolder:"",clabe:"",accountNumber:"",referenceConcept:"",instructions:"",motivationalMessage:""};
   return {
     ...source,
+    experience:normalizeGiftExperience(source.experience),
     methods:{
       cashEnvelopes:{...methods.cashEnvelopes,instructions:cashEnabled?methods.cashEnvelopes.instructions:""},
       registry:{...methods.registry},
@@ -163,6 +174,7 @@ function hasActiveGiftMethod(gifts={}){
 
 module.exports={
   normalizeBankDetails,
+  normalizeGiftExperience,
   normalizeSuggestedAmountCents,
   normalizeOpenpayOptions,
   normalizeGiftMethods,

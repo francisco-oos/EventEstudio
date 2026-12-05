@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {normalizeGiftExperience,publicGiftProjection}=require('../src/gift-settings');
+assert.deepEqual(normalizeGiftExperience(),{earlyAccess:false,afterConfirm:false,afterDecline:false});
+assert.deepEqual(normalizeGiftExperience({earlyAccess:true},{afterConfirm:true}),{earlyAccess:true,afterConfirm:true,afterDecline:false});
+assert.equal(normalizeGiftExperience({afterConfirm:true},{afterConfirm:false}).afterConfirm,false);
+assert.equal(normalizeGiftExperience({afterDecline:true},{afterDecline:'false'}).afterDecline,false);
+assert.equal('private' in normalizeGiftExperience({private:'fixture'}),false);
+assert.equal(normalizeGiftExperience(null,[]).earlyAccess,false);
+assert.deepEqual(publicGiftProjection({experience:{earlyAccess:true,private:'fixture'}}).experience,{earlyAccess:true,afterConfirm:false,afterDecline:false});
+const fs=require('node:fs'),path=require('node:path');
+const app=fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+assert.ok(app.includes('showGiftThanksAfterRsvp(data.status);'));
+assert.ok(app.includes("status==='confirmed'&&conf.afterConfirm===true"));
+assert.ok(app.includes("status==='declined'&&conf.afterDecline===true"));
+assert.ok(app.includes("recipeSectionVisible('gifts')"));
+assert.ok(app.includes("navigator.clipboard.writeText(value)"));
+console.log('UX04: normalización/proyección y contratos de frontend OK');

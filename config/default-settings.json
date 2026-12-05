@@ -37,6 +37,7 @@
     "linkLabel": "Ver mesa de regalos",
     "bankInfo": "",
     "bankInfoEnabled": false,
+    "experience": {"earlyAccess": false, "afterConfirm": false, "afterDecline": false},
     "openpay": {
       "enabled": false,
       "suggestedAmountCents": null,

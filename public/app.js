@@ -909,6 +909,50 @@ function renderCashEnvelope(g,methods){
   wrap?.classList.toggle('hidden',!show);
 }
 
+
+const giftExperienceCopy={
+  es:{early:'Ver opciones de regalo',confirmed:'¡Gracias por confirmar!',declined:'Gracias por avisarnos',yes:'Nos alegra compartir este momento contigo.',no:'Aunque no puedas acompañarnos, agradecemos tu cariño.',optional:'Si deseas tener un detalle, puedes consultar nuestras opciones de regalo.',close:'Continuar',copy:'Copiar',copied:'Dato copiado.',copyError:'No se pudo copiar. Puedes seleccionar el texto manualmente.'},
+  en:{early:'See gift options',confirmed:'Thank you for confirming!',declined:'Thank you for letting us know',yes:'We are happy to share this moment with you.',no:'Even if you cannot join us, we appreciate your kindness.',optional:'If you would like to give a gift, you can see our options.',close:'Continue',copy:'Copy',copied:'Copied.',copyError:'Could not copy. You can select the text manually.'},
+  pt:{early:'Ver opções de presente',confirmed:'Obrigado pela confirmação!',declined:'Obrigado por nos avisar',yes:'Estamos felizes por compartilhar este momento com você.',no:'Mesmo que não possa vir, agradecemos seu carinho.',optional:'Se desejar oferecer um presente, consulte nossas opções.',close:'Continuar',copy:'Copiar',copied:'Dado copiado.',copyError:'Não foi possível copiar. Selecione o texto manualmente.'}
+};
+function giftExperienceText(){return giftExperienceCopy[activeLocale]||giftExperienceCopy.es;}
+function giftExperienceAvailable(){
+  const section=$('giftSection');
+  return Boolean(section&&!section.classList.contains('hidden')&&settings?.features?.gifts!==false&&recipeSectionVisible('gifts'));
+}
+function visitGiftSection(){
+  if(!giftExperienceAvailable())return;
+  const section=$('giftSection');
+  section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  const title=$('giftTitle');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+}
+function renderGiftExperienceAccess(){
+  const early=$('giftEarlyAccessLink');if(!early)return;
+  const available=giftExperienceAvailable(),copy=giftExperienceText();
+  early.textContent=copy.early;early.hidden=!(available&&settings.gifts?.experience?.earlyAccess===true);
+  if(!available&&$('giftThanksCard'))$('giftThanksCard').hidden=true;
+}
+let giftThanksShown=false;
+function showGiftThanksAfterRsvp(status){
+  if(giftThanksShown||!giftExperienceAvailable())return;
+  const card=$('giftThanksCard'),conf=settings.gifts?.experience||{};
+  if(!card||!((status==='confirmed'&&conf.afterConfirm===true)||(status==='declined'&&conf.afterDecline===true)))return;
+  const copy=giftExperienceText(),declined=status==='declined';
+  $('giftThanksTitle').textContent=declined?copy.declined:copy.confirmed;
+  $('giftThanksMessage').textContent=(declined?copy.no:copy.yes)+' '+copy.optional;
+  $('giftThanksAction').textContent=copy.early;$('giftThanksDismiss').textContent=copy.close;
+  card.hidden=false;giftThanksShown=true;
+  card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest'});
+}
+$('giftEarlyAccessLink')?.addEventListener('click',visitGiftSection);
+$('giftThanksAction')?.addEventListener('click',()=>{$('giftThanksCard').hidden=true;visitGiftSection();});
+$('giftThanksDismiss')?.addEventListener('click',()=>{$('giftThanksCard').hidden=true;const target=$('rsvpSavedSummary');if(target){target.tabIndex=-1;target.focus({preventScroll:true});}});
+async function copyGiftValue(value){
+  const status=$('giftCopyStatus'),copy=giftExperienceText();
+  try{await navigator.clipboard.writeText(value);if(status)status.textContent=copy.copied;}
+  catch{if(status)status.textContent=copy.copyError;}
+}
+
 function renderGiftBankDetails(g,methods){
   const bank=g.bank&&typeof g.bank==='object'?g.bank:{};
   const rows=[
@@ -929,7 +973,14 @@ function renderGiftBankDetails(g,methods){
     list.replaceChildren();
     for(const [label,value] of rows){
       const dt=document.createElement('dt');dt.textContent=label;
-      const dd=document.createElement('dd');dd.textContent=String(value);
+      const dd=document.createElement('dd');
+      const text=document.createElement('span');text.textContent=String(value);dd.append(text);
+      if(['CLABE','Número de cuenta','Concepto sugerido'].includes(label)){
+        if(label==='CLABE')text.classList.add('gift-clabe-value');
+        const button=document.createElement('button');button.type='button';button.className='gift-copy-btn secondary-btn';
+        button.textContent=giftExperienceText().copy;button.setAttribute('aria-label',giftExperienceText().copy+' '+label);
+        button.addEventListener('click',()=>void copyGiftValue(label==='CLABE'?String(value).replace(/\D/g,''):String(value)));dd.append(button);
+      }
       list.append(dt,dd);
     }
   }
@@ -996,6 +1047,7 @@ function renderGift(){
   const anyMethod=methods.cashEnvelopes||showRegistry||showBank||showOpenpay;
   $('giftSection')?.classList.toggle('hidden',!anyMethod);
   $('giftSection')?.classList.toggle('no-gifts',!anyMethod);
+  renderGiftExperienceAccess();
 }
 
 let openpayClientConfig=null,openpayScriptsPromise=null,openpayDeviceSessionId='';
@@ -1345,6 +1397,7 @@ $('rsvpForm').onsubmit=async event=>{
       $('adults').value=String(Number(data.adults||0));$('children').value=String(Number(data.children||0));
       $('attending').value=data.status==='declined'?'no':'yes';
       renderSavedRsvpSummary(data);updateAttendanceFields();validateRsvpCounts({announce:false});
+      showGiftThanksAfterRsvp(data.status);
     }
   }catch{
     $('rsvpStatus').textContent=t('network');
