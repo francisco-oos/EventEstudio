@@ -37,5 +37,12 @@
     return {ok:true,body:{guestId:Number(guestId),personKey,tableId:Number(table.id),seatIndex}};
   }
   function clampZoom(value){return Math.min(2.5,Math.max(1,Number(value)||1));}
-  return {positions,seatStates,roster,assignmentTarget,clampZoom};
+  // Expansion only: existing positions and deliberately unassigned slots are not moved.
+  function addedPersonKeys(people,previousAdults,previousChildren){
+    return (people||[]).filter(p=>{
+      const match=/^(adult|child)-(\d+)$/.exec(p.personKey);
+      return match&&Number(match[2])>(match[1]==="adult"?previousAdults:previousChildren);
+    }).map(p=>p.personKey);
+  }
+  return {positions,seatStates,roster,assignmentTarget,clampZoom,addedPersonKeys};
 });

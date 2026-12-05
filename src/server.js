@@ -1010,7 +1010,7 @@ function initializeLegacySeating(eventId){
   db.prepare("INSERT OR IGNORE INTO seating_legacy_imports(event_id) VALUES(?)").run(eventId);
 }
 
-function syncGuestSeatingFromTable(eventId,guestId){
+function syncGuestSeatingFromTable(eventId,guestId,{preserveExpansion=null}={}){
   ensureEventTables(eventId);
   const guest=db.prepare(`
     SELECT id,table_name,max_adults,max_children
@@ -1021,26 +1021,32 @@ function syncGuestSeatingFromTable(eventId,guestId){
   const people=seatingPeople(eventId).filter(person=>person.guestId===guestId);
   const tableName=String(guest.table_name||"").trim();
   const tx=db.transaction(()=>{
-    db.prepare("DELETE FROM seating_assignments WHERE event_id=? AND guest_id=?").run(eventId,guestId);
-    if(!tableName||!people.length)return {assigned:0,total:people.length,complete:people.length===0};
+    if(!preserveExpansion)db.prepare("DELETE FROM seating_assignments WHERE event_id=? AND guest_id=?").run(eventId,guestId);
+    const existing=preserveExpansion?db.prepare("SELECT person_key,table_id,seat_index FROM seating_assignments WHERE event_id=? AND guest_id=?").all(eventId,guestId):[];
+    const validKeys=new Set(people.map(p=>p.personKey));
+    const assignedKeys=new Set(existing.filter(a=>validKeys.has(a.person_key)).map(a=>a.person_key));
+    const assignedBefore=assignedKeys.size;
+    if(!tableName||!people.length)return {assigned:assignedBefore,total:people.length,complete:assignedBefore===people.length};
+    const addedKeys=preserveExpansion?new Set(seatingGeometry.addedPersonKeys(people,preserveExpansion.adults,preserveExpansion.children)):null;
+    const candidates=addedKeys?people.filter(p=>addedKeys.has(p.personKey)&&!assignedKeys.has(p.personKey)):people;
 
     const table=db.prepare(`
       SELECT id,name,capacity FROM event_tables
       WHERE event_id=? AND LOWER(TRIM(name))=LOWER(TRIM(?))
       ORDER BY id LIMIT 1
     `).get(eventId,tableName);
-    if(!table)return {assigned:0,total:people.length,complete:false};
+    if(!table)return {assigned:assignedBefore,total:people.length,complete:assignedBefore===people.length};
 
     const occupied=new Set(db.prepare(`
       SELECT seat_index FROM seating_assignments
-      WHERE event_id=? AND table_id=? AND guest_id<>?
-    `).all(eventId,table.id,guestId).map(row=>Number(row.seat_index)));
+      WHERE event_id=? AND table_id=?
+    `).all(eventId,table.id).map(row=>Number(row.seat_index)));
     const insert=db.prepare(`
       INSERT INTO seating_assignments(event_id,guest_id,person_key,table_id,seat_index)
       VALUES(?,?,?,?,?)
     `);
-    let assigned=0;
-    for(const person of people){
+    let assigned=assignedBefore;
+    for(const person of candidates){
       let seat=0;
       for(let candidate=1;candidate<=Number(table.capacity||0);candidate++){
         if(!occupied.has(candidate)){seat=candidate;break;}
@@ -4734,7 +4740,9 @@ app.put("/api/admin/guests/:id",authRequired,eventAllowed,featureRequired("guest
     const seatingChanged=
       String(existing.table_name||"").trim()!==String(table_name||"").trim() ||
       Number(existing.max_adults)!==adults || Number(existing.max_children)!==children;
-    const seating=seatingChanged?syncGuestSeatingFromTable(event.id,guestId):null;
+    const sameTable=String(existing.table_name||"").trim()===String(table_name||"").trim();
+    const expansion=sameTable&&adults>=Number(existing.max_adults)&&children>=Number(existing.max_children);
+    const seating=seatingChanged?syncGuestSeatingFromTable(event.id,guestId,{preserveExpansion:expansion?{adults:Number(existing.max_adults),children:Number(existing.max_children)}:null}):null;
     res.json({ok:true,seating});
   }catch(error){
     res.status(400).json({error:"No se pudo modificar. Revisa que el código no esté repetido."});

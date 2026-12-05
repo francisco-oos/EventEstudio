@@ -1,3 +1,6 @@
 # VEN-02 — asignación explícita y zoom (2026-12-05)
 
 Incremento de editor proporcional: zoom 100–250%, ajuste de vista y desplazamiento por scroll; no es todavía escala métrica ni pinch. Inspector permite elegir persona y asiento libre específico, con confirmación de movimiento y rechazo de posición ocupada/fuera de vista; no descarta cambios de plano sin guardar. El servidor sigue siendo autoridad. Sin cambios de esquema ni reserva obligatoria aún. 10 contratos unitarios incluidos en test:ux-focused; ejecución CI pendiente. Debe probarse en navegador real, incluyendo asignación simultánea, cambios de evento, móvil y PDF. Proveedores, presupuestos e inventarios diferidos. Sin despliegue.
+
+## Ampliaciones de invitación
+La edición de cupo con misma mesa y cantidades no decrecientes ahora conserva los asientos existentes, incluidos los repartidos en varias mesas. Solo intenta colocar las claves nuevas en la mesa histórica si existe espacio; mantiene sin asignar claves antiguas deliberadamente libres. Sin nueva capacidad o mesa, queda pendiente sin reasignar otras personas. No modifica RSVP ni crea cupo adicional independiente. Reducciones, cambios explícitos de mesa, importaciones y casos de composición flexible requieren revisión específica antes de reservas obligatorias. Tres contratos de claves nuevas añadidos a la suite; E2E de ampliación pendiente.
