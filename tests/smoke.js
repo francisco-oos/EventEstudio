@@ -888,6 +888,17 @@ async function main() {
       assert.match(seatingPdfBytes.toString("latin1"),/\/BaseFont\s*\//,"El plano debe declarar una fuente PDF utilizable.");
       if(qrOutputDir){fs.mkdirSync(qrOutputDir,{recursive:true});fs.writeFileSync(path.join(qrOutputDir,`plano-${mode}.pdf`),seatingPdfBytes);}
     }
+    // Label modes share the same authorized snapshot and PDF generator.
+    for(const labels of ["family","none"]){
+      const response=await request(`/api/admin/seating/layout.pdf?mode=planned&labels=${labels}`,{token:clientToken,eventId});
+      assert.equal(response.response.status,200);
+      const bytes=Buffer.from(response.data);
+      assert.equal(bytes.subarray(0,4).toString(),"%PDF");
+      assert.match(bytes.toString("latin1"),/\/MediaBox \[0 0 792 612\]/);
+      if(qrOutputDir)fs.writeFileSync(path.join(qrOutputDir,`plano-planeado-${labels}.pdf`),bytes);
+    }
+    const namedPlanned=plannedSeating.data.people.find(p=>p.name==="Ana");
+    assert.ok(namedPlanned,"El plano planeado debe conservar los nombres conocidos de RSVP.");
     const withoutDanceFloor=await request("/api/admin/seating/layout",{
       method:"PUT",token:clientToken,eventId,json:{mode:"confirmed",tables:confirmedSeating.data.tables,zones:[]}
     });

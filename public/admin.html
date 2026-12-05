@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.42-ven02" rel="stylesheet"/></head><body class="admin-page">
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover,interactive-widget=resizes-content" name="viewport"/><title>EventStudio</title><link href="/styles.css?v=6.16.0-rc.42-ven03" rel="stylesheet"/></head><body class="admin-page">
 <section class="login-screen" id="loginScreen">
 <div class="login-visual">
 <div class="login-brand-mark">ES</div>
@@ -736,7 +736,7 @@
 </div>
 <p aria-live="polite" class="seating-save-status" id="seatingSaveStatus"></p>
 <p class="seating-warnings" id="seatingWarnings"></p>
-<div class="venue-zoom-toolbar"><button id="seatingZoomOut" type="button" class="mini-btn" aria-label="Alejar plano">−</button><output id="seatingZoomValue">100%</output><button id="seatingZoomIn" type="button" class="mini-btn" aria-label="Acercar plano">+</button><button id="seatingZoomReset" type="button" class="mini-btn">Ajustar vista</button></div><div class="seating-layout-workspace">
+<div class="venue-zoom-toolbar"><label>Etiquetas de asientos<select id="seatingLabelMode"><option value="name">Nombre de la persona</option><option value="family">Familia</option><option value="none">Plano limpio</option></select></label><span id="seatingLabelHint" class="muted" aria-live="polite"></span><button id="seatingZoomOut" type="button" class="mini-btn" aria-label="Alejar plano">−</button><output id="seatingZoomValue">100%</output><button id="seatingZoomIn" type="button" class="mini-btn" aria-label="Acercar plano">+</button><button id="seatingZoomReset" type="button" class="mini-btn">Ajustar vista</button></div><div class="seating-layout-workspace">
 <div id="seatingViewport" class="venue-viewport" aria-label="Desplazamiento del plano"><div aria-label="Plano editable del salón" class="seating-canvas" id="seatingCanvas">
 <div class="canvas-loading">Cargando plano del evento…</div>
 </div></div>
@@ -898,4 +898,4 @@
 <div class="photo-viewer-caption"><strong id="adminPhotoViewerTitle"></strong><p id="adminPhotoViewerMessage"></p><small id="adminPhotoViewerCounter"></small></div>
 </div>
 </dialog>
-<script src="/seating-geometry.js?v=6.16.0-rc.42-ven02"></script><script src="/search-assist.js?v=6.16.0-rc.42"></script><script src="/admin.js?v=6.16.0-rc.42-ven02"></script></body></html>
+<script src="/seating-geometry.js?v=6.16.0-rc.42-ven03"></script><script src="/search-assist.js?v=6.16.0-rc.42"></script><script src="/admin.js?v=6.16.0-rc.42-ven03"></script></body></html>

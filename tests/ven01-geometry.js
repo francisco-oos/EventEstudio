@@ -2,3 +2,21 @@
 const assert=require('node:assert/strict');const G=require('../public/seating-geometry');
 const t={"id":1,"capacity":30,"shape":"rect","width":10,"height":30,"blockedSeatIndices":[2,29]},p=[{"guestId":1,"family":"García","name":"Ana","assignment":{"tableId":1,"seatIndex":3}},{"guestId":2,"family":"García","name":"Luis","assignment":{"tableId":1,"seatIndex":30}},{"guestId":1,"family":"García","name":"Eva","assignment":{"tableId":1,"seatIndex":5}},{"guestId":3,"family":"Otro","name":"Otro","assignment":{"tableId":2,"seatIndex":1}}];
 assert.equal(G.positions(30,"rect",10,30).length,30);assert.equal(G.positions(0,"round").length,0);assert.equal(G.positions(31,"round").length,0);assert.ok(G.positions(8,"round").every(s=>s.x>=0&&s.x<=100&&s.y>=0&&s.y<=100));const s=G.seatStates(t,p);assert.equal(s[0].state,"free");assert.equal(s[2].person.name,"Ana");assert.equal(s[29].person.name,"Luis");assert.equal(s[1].state,"outside-view");assert.equal(s.filter(x=>x.state==="occupied").length,3);assert.equal(G.roster(t,p).length,2);assert.equal(G.roster(t,p)[0].people.map(x=>x.name).join(","),"Ana,Eva");console.log("VEN: 11 indexed seat and roster contracts OK");
+
+const table={id:12,x:35,y:35,width:25,height:25,capacity:8,shape:"round",rotation:35};
+const persons=Array.from({length:8},(_,i)=>({guestId:i+1,personKey:"adult-1",name:"Persona "+(i+1),family:"Familia "+(i+1),assignment:{tableId:12,seatIndex:i+1}}));
+const bounds={x:0,y:0,w:720,h:420};
+const measure=text=>text.length*4;
+const layout=G.labelPlan([table],[],persons,bounds,"name",measure);
+assert.equal(layout.labels.length+layout.omitted.length,8);
+assert.ok(layout.labels.length>0);
+assert.equal(new Set([...layout.labels,...layout.omitted].map(l=>l.seatIndex)).size,8);
+assert.ok(layout.labels.every(l=>l.x>=0&&l.y>=0&&l.x+l.w<=720&&l.y+l.h<=420));
+assert.ok(layout.labels.every((l,i)=>layout.labels.slice(i+1).every(other=>!G.intersects(l,other))));
+assert.equal(G.seatLabel(persons[0],"family"),"Familia 1");
+assert.equal(G.labelPlan([table],[],persons,bounds,"none",measure).labels.length,0);
+assert.equal(G.labelPlan([table],[],persons,bounds,"name",()=>500).omitted.length,8);
+const dense=G.labelPlan([table],[{x:0,y:0,width:100,height:100}],persons,bounds,"name",measure);
+assert.equal(dense.omitted.length,8);
+assert.ok(G.seatPoint({x:0,y:0,w:100,h:100,rotation:90},{x:50,y:0}).x>99.9);
+console.log("VEN03: 10 seat label contracts OK");

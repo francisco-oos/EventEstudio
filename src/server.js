@@ -909,12 +909,13 @@ function seatingPeople(eventId,{confirmedOnly=false}={}){
     if(confirmedOnly&&!attending)continue;
     const adults=confirmedOnly?Number(row.adults||0):Number(row.max_adults||0);
     const children=confirmedOnly?Number(row.children||0):Number(row.max_children||0);
-    const names=confirmedOnly?attendeeNameList(row.attendee_names):[];
+    const names=attending?attendeeNameList(row.attendee_names):[];
+    const namedAdults=attending?Number(row.adults||0):0,namedChildren=attending?Number(row.children||0):0;
     const planStatus=attending?"confirmed":(row.status==="declined"?"declined":"pending");
     for(let index=0;index<adults;index++){
       people.push({
         guestId:row.guest_id,personKey:`adult-${index+1}`,
-        name:names[index]||`${row.family_name} · Adulto ${index+1}`,
+        name:(index<namedAdults?names[index]:"")||`${row.family_name} · Adulto ${index+1}`,
         family:row.family_name,type:"adult",status:confirmedOnly?"confirmed":planStatus,
         releaseEligible:!confirmedOnly&&(planStatus==="declined"||(releaseWindowOpen&&planStatus==="pending")),
         releaseReason:planStatus==="declined"?"declined":(releaseWindowOpen&&planStatus==="pending"?"pending_after_release_at":""),
@@ -924,7 +925,7 @@ function seatingPeople(eventId,{confirmedOnly=false}={}){
     for(let index=0;index<children;index++){
       people.push({
         guestId:row.guest_id,personKey:`child-${index+1}`,
-        name:names[adults+index]||`${row.family_name} · Niño ${index+1}`,
+        name:(index<namedChildren?names[namedAdults+index]:"")||`${row.family_name} · Niño ${index+1}`,
         family:row.family_name,type:"child",status:confirmedOnly?"confirmed":planStatus,
         releaseEligible:!confirmedOnly&&(planStatus==="declined"||(releaseWindowOpen&&planStatus==="pending")),
         releaseReason:planStatus==="declined"?"declined":(releaseWindowOpen&&planStatus==="pending"?"pending_after_release_at":""),
@@ -1983,7 +1984,7 @@ function drawSeatingPdfPageHeader(doc,{settings,snapshot,palette,title="Plano y 
   });
 }
 
-function drawSeatingPlanPdf(doc,{settings,snapshot}){
+function drawSeatingPlanPdf(doc,{settings,snapshot,labelMode="name"}){
   const palette=qrPalette(settings);
   const pageW=doc.page.width;
   const pageH=doc.page.height;
@@ -2055,20 +2056,70 @@ function drawSeatingPlanPdf(doc,{settings,snapshot}){
     doc.restore();
   }
 
+  doc.font(pdfFont("Helvetica")).fontSize(8);
+  const labelLayout=seatingGeometry.labelPlan(snapshot.tables,snapshot.zones,snapshot.people,canvas,labelMode,text=>doc.widthOfString(text),{height:14,maxWidth:145,gap:5});
+  for(const label of labelLayout.labels){
+    doc.save().strokeColor("#748479").lineWidth(.6).moveTo(label.point.x,label.point.y).lineTo(label.x+label.w/2,label.y+label.h/2).stroke().restore();
+  }
+  for(const label of labelLayout.labels){
+    doc.roundedRect(label.x,label.y,label.w,label.h,2).fillColor("#ffffff").strokeColor("#bcc8bf").lineWidth(.5).fillAndStroke();
+    drawBoundedText(doc,label.text,{x:label.x+3,y:label.y+2,width:label.w-6,height:label.h-2,font:"Helvetica",size:8,minSize:8,color:palette.ink});
+  }
   drawBoundedText(doc,`${snapshot.tables.length} mesa${snapshot.tables.length===1?"":"s"} · ${snapshot.zones.length} área${snapshot.zones.length===1?"":"s"}`,{
     x:36,y:563,width:330,height:12,font:"Helvetica-Bold",size:7,minSize:6,color:palette.muted,align:"left"
   });
   drawBoundedText(doc,"Las proporciones corresponden al plano guardado en EventStudio.",{
     x:pageW-390,y:563,width:354,height:12,font:"Helvetica",size:6.5,minSize:6,color:palette.muted,align:"right"
   });
-  drawSeatingRosterPdf(doc,{settings,snapshot,palette});
+  if(labelLayout.omitted.length){
+    drawBoundedText(doc,"Consulta las mesas ampliadas para ver las etiquetas que no caben.",{x:36,y:578,width:pageW-72,height:12,font:"Helvetica",size:8,minSize:8,color:palette.ink,align:"left"});
+    drawSeatingDetailPdf(doc,{settings,snapshot,palette,labelMode,tableIds:new Set(labelLayout.omitted.map(l=>l.tableId))});
+  }
+  drawSeatingRosterPdf(doc,{settings,snapshot,palette,firstPage:2+new Set(labelLayout.omitted.map(l=>l.tableId)).size});
   doc.font(pdfFont("Helvetica")).fontSize(1).fillColor("#ffffff").text(`EVENTSTUDIO_SEATING_${snapshot.mode.toUpperCase()}`,1,pageH-2,{lineBreak:false});
 }
 
-function drawSeatingRosterPdf(doc,{settings,snapshot,palette}){
+function drawSeatingDetailPdf(doc,{settings,snapshot,palette,labelMode,tableIds}){
+  for(const table of snapshot.tables.filter(t=>tableIds.has(t.id))){
+    doc.addPage({size:"LETTER",layout:"landscape",margin:0});
+    drawSeatingPdfPageHeader(doc,{settings,snapshot,palette,title:"Detalle de asientos · "+table.name});
+    const box={x:274,y:176,w:244,h:244,rotation:0};
+    const seats=seatingGeometry.seatStates(table,snapshot.people);
+    doc.fillColor(palette.paper).strokeColor(palette.accent).lineWidth(1.2);
+    if(table.shape==="round")doc.ellipse(396,298,122,122).fillAndStroke();
+    else doc.roundedRect(box.x,box.y,box.w,box.h,8).fillAndStroke();
+    drawBoundedText(doc,table.name,{x:300,y:275,width:192,height:35,font:"Times-Bold",size:16,minSize:12,color:palette.ink});
+    drawBoundedText(doc,`${table.occupied} / ${table.capacity} ocupados`,{x:300,y:310,width:192,height:20,font:"Helvetica",size:10,minSize:9,color:palette.muted});
+    const points=seats.map(seat=>({...seat,point:seatingGeometry.seatPoint(box,seat)}));
+    // Divide by horizontal position, then order by vertical coordinate to limit crossing.
+    const ordered=[...points].sort((a,b)=>a.point.x-b.point.x||a.point.y-b.point.y);
+    const halves=[ordered.slice(0,Math.ceil(ordered.length/2)),ordered.slice(Math.ceil(ordered.length/2))];
+    halves.forEach((side,column)=>{
+      side.sort((a,b)=>a.point.y-b.point.y);
+      side.forEach((seat,i)=>{
+        const x=column?540:30,y=90+i*31,w=222,h=27,edge=column?x:x+w;
+        doc.save().strokeColor("#aab5ad").lineWidth(.55).moveTo(seat.point.x,seat.point.y).lineTo(edge,y+h/2).stroke().restore();
+        doc.roundedRect(x,y,w,h,4).fillColor("#ffffff").strokeColor("#ccd3ce").lineWidth(.6).fillAndStroke();
+        drawBoundedText(doc,String(seat.index),{x:x+4,y:y+6,width:23,height:17,font:"Helvetica-Bold",size:9,minSize:8,color:palette.accent});
+        const label=seat.person?seatingGeometry.seatLabel(seat.person,labelMode):seat.state==="outside-view"?"Asignado fuera de esta vista":"Libre";
+        const secondary=seat.person&&labelMode==="name"&&seat.person.family!==label?seat.person.family:"";
+        drawBoundedText(doc,label,{x:x+30,y:y+3,width:w-35,height:secondary?13:21,font:"Helvetica-Bold",size:8.5,minSize:8,color:palette.ink,align:"left"});
+        if(secondary)drawBoundedText(doc,secondary,{x:x+30,y:y+15,width:w-35,height:11,font:"Helvetica",size:8,minSize:8,color:palette.muted,align:"left"});
+      });
+    });
+    for(const seat of points){
+      const {x,y}=seat.point;
+      doc.circle(x,y,8).fillColor(seat.state==="occupied"?"#3f8f66":seat.state==="outside-view"?"#a8aeb9":"#ffffff").strokeColor("#75857b").lineWidth(.6).fillAndStroke();
+      drawBoundedText(doc,String(seat.index),{x:x-8,y:y-5,width:16,height:11,font:"Helvetica-Bold",size:7.5,minSize:7.5,color:seat.state==="occupied"?"#ffffff":"#28372d"});
+    }
+    drawBoundedText(doc,"Los nombres completos y las familias también figuran en el listado.",{x:36,y:575,width:720,height:15,font:"Helvetica",size:8,minSize:8,color:palette.muted});
+  }
+}
+
+function drawSeatingRosterPdf(doc,{settings,snapshot,palette,firstPage=2}){
   const pageW=doc.page.width;
   const pageH=doc.page.height;
-  let pageNumber=2;
+  let pageNumber=firstPage;
   let y=96;
   const addPage=()=>{
     doc.addPage({size:"LETTER",layout:"landscape",margin:0});
@@ -6245,7 +6296,8 @@ app.get("/api/admin/seating/layout.pdf",authRequired,eventAllowed,featureRequire
   const doc=new PDFDocument({size:"LETTER",layout:"landscape",margin:0,info:{Title:`Plano de mesas - ${presentedName(settings.couple?.displayName||event.name,settings.typography)}`,Subject:seatingModeLabel(mode)}});
   registerPdfFonts(doc);
   doc.pipe(res);
-  drawSeatingPlanPdf(doc,{settings,snapshot});
+  const labelMode=["name","family","none"].includes(req.query.labels)?req.query.labels:"name";
+  drawSeatingPlanPdf(doc,{settings,snapshot,labelMode});
   doc.end();
 });
 app.put("/api/admin/seating/layout",authRequired,eventAllowed,featureRequired("seating"),(req,res)=>{

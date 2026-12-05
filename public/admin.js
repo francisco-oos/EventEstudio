@@ -1972,7 +1972,7 @@ function updateSeatingStats(){
 }
 function seatDots(table){
   return EventStudioSeating.seatStates(table,seatingState.people).map(seat=>{
-    const label=seat.person?seat.person.name:seat.state==='outside-view'?'Asignado fuera de esta vista':'Libre';
+    const label=seat.person?`${seat.person.name} · ${seat.person.family}`:seat.state==='outside-view'?'Asignado fuera de esta vista':'Libre';
     return `<i class="seat-dot ${seat.state}" title="${esc(seat.index+' · '+label)}" style="left:${seat.x}%;top:${seat.y}%"></i>`;
   }).join('');
 }
@@ -1984,6 +1984,7 @@ function setVenueZoom(value){
   canvas.style.width=(venueZoom*100)+'%';
   canvas.style.height=Math.round(viewport.clientHeight*venueZoom)+'px';
   $('seatingZoomValue').textContent=Math.round(venueZoom*100)+'%';
+  renderSeatLabels();
 }
 $('seatingZoomIn')?.addEventListener('click',()=>setVenueZoom(venueZoom+.25));
 $('seatingZoomOut')?.addEventListener('click',()=>setVenueZoom(venueZoom-.25));
@@ -2021,6 +2022,20 @@ $('floorSeatList')?.addEventListener('click',async event=>{
   }catch(error){if(targetEvent===eventId&&revision===workspaceRevision)status(error.message,false);}
   finally{venueAssignmentBusy=false;button.disabled=false;}
 });
+function renderSeatLabels(){
+  const canvas=$('seatingCanvas');if(!canvas||!seatingState)return;
+  canvas.querySelector('.venue-seat-overlay')?.remove();
+  const mode=$('seatingLabelMode')?.value||'name',w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h||mode==='none')return;
+  const ctx=document.createElement('canvas').getContext('2d');if(!ctx)return;
+  ctx.font='11px sans-serif';
+  const layout=EventStudioSeating.labelPlan(seatingState.tables||[],seatingState.zones||[],seatingState.people||[],{x:0,y:0,w,h},mode,text=>ctx.measureText(text).width,{height:17,maxWidth:180,gap:6});
+  const overlay=document.createElement('div');overlay.className='venue-seat-overlay';
+  overlay.innerHTML=`<svg aria-hidden="true" width="${w}" height="${h}">${layout.labels.map(l=>`<line x1="${l.point.x}" y1="${l.point.y}" x2="${l.x+l.w/2}" y2="${l.y+l.h/2}" stroke="#829185" stroke-width="1"/>`).join('')}</svg>`+layout.labels.map(l=>`<span style="left:${l.x}px;top:${l.y}px;width:${l.w}px;height:${l.h}px">${esc(l.text)}</span>`).join('');
+  canvas.append(overlay);
+  $('seatingLabelHint').textContent=layout.omitted.length?`${layout.omitted.length} etiquetas no caben: amplía el plano o consulta la mesa. El PDF incluye detalles ampliados.`:'';
+}
+$('seatingLabelMode')?.addEventListener('change',()=>{if($('seatingLabelHint'))$('seatingLabelHint').textContent='';renderSeatLabels();});
 function renderSeatingCanvas(){
   const canvas=$('seatingCanvas');
   if(!canvas||!seatingState)return;
@@ -2037,7 +2052,7 @@ function renderSeatingCanvas(){
     node.addEventListener('click',()=>selectFloorItem(record.item,record.kind));
     node.addEventListener('pointerdown',event=>startFloorDrag(event,node,record.item,record.kind));
   });
-  renderSeatingWarnings();
+  renderSeatingWarnings();renderSeatLabels();
 }
 function startFloorDrag(event,node,item,kind){
   if(event.button!==0)return;
@@ -2241,7 +2256,8 @@ $('downloadSeatingPdfBtn')?.addEventListener('click',async()=>{
   const mode=$('seatingMode')?.value==='confirmed'?'confirmed':'planned';
   const modeLabel=mode==='confirmed'?'confirmado':'planeado';
   seatingSaveStatus(`Preparando el PDF ${modeLabel}…`,'saving');
-  const ok=await download(`/api/admin/seating/layout.pdf?mode=${mode}`,`plano-mesas-${modeLabel}.pdf`);
+  const labels=$('seatingLabelMode')?.value||'name';
+  const ok=await download(`/api/admin/seating/layout.pdf?mode=${mode}&labels=${encodeURIComponent(labels)}`,`plano-mesas-${modeLabel}.pdf`);
   seatingSaveStatus(ok?`PDF ${modeLabel} descargado con el plano y la distribución por mesa.`:'No se pudo generar el PDF del plano.',ok?'ok':'error');
 });
 
