@@ -20,3 +20,4 @@ RC42 es una extensión aditiva de RC41. La documentación RC41 continúa vigente
 ## Propuestas posteriores (no implementadas en RC42)
 
 - [`Organización visual de asientos y recepción (2026-11-28)`](../analysis/PROPUESTA_ORGANIZACION_VISUAL_ASIENTOS_2026-11-28.md) — asignación de sillas, reservas, listado familiar, PDF compacto y tarjetas QR; pendiente de desarrollo y QA.
+- [`Evolución UX, organización y operación de EventStudio (2026-12-05)`](../analysis/PROPUESTA_EVOLUCION_UX_OPERACION_EVENTSTUDIO_2026-12-05.md) — propuesta maestra consolidada: auditoría RC42, buscador, galería sin descarga, navegación, obsequios, salón métrico, asientos, impresión, recepción y puertas de QA. Complementa y actualiza el alcance del antecedente del 28 de noviembre; no implementada.
